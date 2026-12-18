@@ -144,8 +144,9 @@ they are sharp at any size and cost nothing:
 
 ### Split layout for the Donut split case
 
-Made for the **Donut split case**, a 3D-printed case whose front frame has a vertical bar at 2/3 of the
-screen (on the Tab K10: centred at pixel 1280, 7 mm wide). Turn it on in **Settings → Home screen →
+Made for the **[Donut split case](https://github.com/Grohle/despertador-donut)**, a 3D-printed case for the
+Tab K10 whose front frame has a vertical bar at 2/3 of the screen (centred at pixel 1280, 7 mm wide).
+Its models, print files and renders are in that repository. Turn it on in **Settings → Home screen →
 Layout → Split**.
 
 - **Clock pane (2/3)**: the time in your clock face, the date and the next alarm. The ringing screen,
