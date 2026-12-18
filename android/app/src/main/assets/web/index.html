@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg">
+<title>Rewake</title>
+<style>
+:root{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--card3:#3a3a3c;--sep:#38383a;--l:#fff;--l2:rgba(235,235,245,.6);--l3:rgba(235,235,245,.3);
+--or:#ff9f0a;--gr:#30d158;--bl:#0a84ff;--rd:#ff453a;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--l);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 40px)}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:34px;font-weight:700;margin:18px 0 4px}
+.sub{color:var(--l2);font-size:15px;margin-bottom:12px}
+.hdr{display:flex;align-items:flex-end;gap:12px;margin-top:18px}
+.hdr .clock{font-size:56px;font-weight:600;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.hdr .wx{margin-left:auto;text-align:right;color:var(--l2);font-size:15px}
+.hdr .wx b{color:var(--l);font-size:28px;font-weight:300;display:block}
+.seg{display:flex;background:var(--card);border-radius:10px;padding:2px;margin:16px 0 6px;position:sticky;top:6px;z-index:5;overflow-x:auto}
+.seg button{flex:1;background:none;border:0;color:var(--l);font:600 14px/1 inherit;padding:9px 6px;border-radius:8px;white-space:nowrap}
+.seg button.on{background:var(--card3)}
+.sh{color:var(--l2);font-size:13px;text-transform:uppercase;letter-spacing:.3px;margin:24px 16px 7px}
+.grp{background:var(--card);border-radius:var(--r);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:50px;position:relative}
+.row+.row:before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
+.row .main{flex:1;min-width:0}
+.row .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{color:var(--l2);font-size:14px}
+.big{font-size:48px;font-weight:300;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.05}
+.off .big,.off .t{color:var(--l2)}
+.link{color:var(--or);background:none;border:0;font:inherit;padding:0;cursor:pointer;text-decoration:none}
+.btn{background:var(--card2);color:var(--l);border:0;border-radius:999px;padding:10px 18px;font:600 16px inherit;cursor:pointer}
+.btn.or{background:var(--or);color:#000}
+.tg{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:99px;background:#39393d;position:relative;transition:.2s;flex:none;margin:0;cursor:pointer}
+.tg:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:.2s}
+.tg:checked{background:var(--gr)}.tg:checked:after{left:22px}
+input[type=text],input[type=time],input[type=date],input[type=password],input[type=number],input[type=search],textarea,select{background:transparent;border:0;color:var(--l);font:inherit;outline:none;text-align:right;min-width:0}
+textarea{width:100%;text-align:left;min-height:80px;resize:vertical;font-size:14px}
+input::placeholder,textarea::placeholder{color:var(--l3)}
+input[type=time]{font-size:20px;color-scheme:dark}input[type=date]{color-scheme:dark}
+select{color:var(--l2);appearance:none;-webkit-appearance:none;max-width:60%}
+input[type=range]{width:100%;accent-color:var(--or)}
+.days{display:flex;gap:8px;flex-wrap:wrap}
+.days button{width:40px;height:40px;border-radius:50%;border:0;background:var(--card3);color:var(--l);font:600 15px inherit}
+.days button.on{background:var(--or);color:#000}
+.pills{display:flex;background:var(--card3);border-radius:10px;padding:2px;width:100%}
+.pills button{flex:1;border:0;background:none;color:var(--l);font:500 14px inherit;padding:8px 2px;border-radius:8px}
+.pills button.on{background:#636366;font-weight:600}
+.chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--l3);flex:none;cursor:pointer;display:grid;place-items:center}
+.chk.on{background:var(--or);border-color:var(--or)}.chk.on:after{content:"✓";color:#000;font-weight:700;font-size:14px}
+.done .t{color:var(--l3);text-decoration:line-through}
+.bar{width:4px;align-self:stretch;border-radius:2px;background:var(--bl)}.bar.loc{background:var(--or)}
+.ring{background:linear-gradient(#ff9f0a,#ff6a00);color:#000;border-radius:var(--r);padding:16px;margin-top:16px;display:none;flex-wrap:wrap;align-items:center;gap:10px}
+.ring.on{display:flex}.ring b{flex:1 1 100%;font-size:19px}
+.ring .btn{background:rgba(0,0,0,.22);color:#000}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:760px;border-radius:14px 14px 0 0;padding:6px 16px 30px;max-height:92vh;overflow:auto}
+.sheet .top{display:flex;align-items:center;padding:12px 0}.sheet .top b{flex:1;text-align:center}
+.sheet .grp{background:var(--card2)}
+.muted{color:var(--l3);text-align:center;padding:22px}
+.hide{display:none}
+.chat{display:flex;flex-direction:column;gap:10px;padding:14px;min-height:300px;max-height:58vh;overflow:auto}
+.msg{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;line-height:1.35}
+.msg.u{align-self:flex-end;background:var(--or);color:#000}.msg.a{align-self:flex-start;background:var(--card2)}
+.sugs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px}
+.sugs button{background:var(--card2);border:0;color:var(--bl);border-radius:14px;padding:8px 12px;font:inherit;font-size:15px}
+.dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--l2);margin:0 2px;animation:b 1s infinite alternate}
+.dots span:nth-child(2){animation-delay:.3s}.dots span:nth-child(3){animation-delay:.6s}@keyframes b{to{opacity:.2}}
+.batt{font-size:30px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div><div class="sub" id="date"></div><div class="clock" id="clock">--:--</div></div>
+    <div class="wx" id="wx"></div>
+  </div>
+  <div class="ring" id="remCard"><b id="remTxt"></b>
+    <button class="btn" onclick="post('task/later',{minutes:10})">Later (10 min)</button><button class="btn" onclick="post('task/done',{})">Done</button><button class="btn" onclick="post('banner/dismiss')">Close</button></div>
+  <div class="ring" id="ring"><b id="ringTxt">Ringing</b>
+    <span id="snzBtns"></span><button class="btn" onclick="post('stop')">Stop</button></div>
+
+  <div class="seg" id="seg">
+    <button data-t="alarms" class="on">Alarms</button><button data-t="tasks">Reminders</button>
+    <button data-t="agenda">Agenda</button><button data-t="ai">Assistant</button><button data-t="settings">Settings</button>
+  </div>
+
+  <section id="t-alarms">
+    <div class="hdr" style="margin-top:6px"><h1 style="flex:1">Alarms</h1><button class="link" style="font-size:32px" onclick="editAlarm()">＋</button></div>
+    <div class="sub" id="nextTxt"></div>
+    <div class="grp" id="alarms"></div>
+  </section>
+
+  <section id="t-tasks" class="hide">
+    <h1>Reminders</h1><div class="sub"><span>Tap a reminder to edit it</span> · <button class="link" onclick="post('task/clear')">Clear completed</button> <span id="todoSt" class="s"></span></div>
+    <div class="grp" id="tasks"></div>
+    <div class="sh">New reminder</div>
+    <div class="grp">
+      <div class="row"><input type="text" id="newTask" placeholder="What should I remind you?" style="text-align:left;flex:1" onkeydown="if(event.key==='Enter')addTask()"></div>
+      <div class="row"><span class="main">Date</span><input type="date" id="newTaskDue"></div>
+      <div class="row"><span class="main">Time <span class="s">(alert on the clock)</span></span><input type="time" id="newTaskTime"></div>
+      <div class="row"><span class="main">Sound</span><input type="checkbox" class="tg" id="newTaskSound" checked></div>
+      <div class="row"><span class="main">Repeat until done</span><select id="newTaskRepeat"></select></div>
+      <div class="row"><button class="link" onclick="addTask()">Add</button><span class="main"></span><button class="btn or" onclick="sendNow()">Send now</button></div>
+    </div>
+  </section>
+
+  <section id="t-agenda" class="hide">
+    <h1>Agenda</h1><div class="sub">Next 7 days (calendars + local events)</div>
+    <div class="grp" id="agenda"></div>
+    <div class="sh">Local events</div>
+    <div class="grp" id="events"></div>
+    <div class="sh">New event</div>
+    <div class="grp">
+      <div class="row"><span class="main">Title</span><input type="text" id="evTitle" placeholder="Meeting"></div>
+      <div class="row"><span class="main">Date</span><input type="date" id="evDate"></div>
+      <div class="row"><span class="main">Start <span class="s">(empty = all day)</span></span><input type="time" id="evStart"></div>
+      <div class="row"><span class="main">End</span><input type="time" id="evEnd"></div>
+      <div class="row"><span class="main">Location</span><input type="text" id="evLoc" placeholder="optional"></div>
+      <div class="row"><button class="link" onclick="addEvent()">Add event</button></div>
+    </div>
+  </section>
+
+  <section id="t-ai" class="hide">
+    <div class="hdr" style="margin-top:6px"><h1 style="flex:1">Assistant</h1><button class="link" onclick="post('assistant/clear')">Clear</button></div>
+    <div class="sub" id="aiInfo"></div>
+    <div class="grp"><div class="chat" id="chat"></div>
+      <div class="row"><input type="text" id="aiIn" placeholder="Plan my day tomorrow…" style="text-align:left;flex:1" onkeydown="if(event.key==='Enter')ask()"><button class="btn or" onclick="ask()">Send</button></div>
+    </div>
+  </section>
+
+  <section id="t-settings" class="hide">
+    <h1>Settings</h1>
+    <div class="sh">Battery (always plugged in)</div>
+    <div class="grp">
+      <div class="row"><span class="batt" id="batLvl">–</span><span class="main s" id="batSt"></span></div>
+      <div class="row" style="display:block"><div style="margin-bottom:8px">Charge limit</div><div class="pills" id="chgPills"></div></div>
+    </div>
+
+    <div class="sh">Weather locations</div>
+    <div class="grp" id="locs"></div>
+    <div class="grp" style="margin-top:10px">
+      <div class="row"><input type="search" id="cityQ" placeholder="Add city…" style="text-align:left;flex:1" onkeydown="if(event.key==='Enter')geo()"><button class="link" onclick="geo()">Search</button></div>
+      <div id="geoRes"></div>
+    </div>
+
+    <div class="sh">Time zone</div>
+    <div class="grp">
+      <div class="row"><span class="main">Current</span><span class="s" id="tzCur"></span></div>
+      <div class="row"><input type="search" id="tzQ" placeholder="Search zone (London, New York…)" style="text-align:left;flex:1" oninput="tzSearch()"></div>
+      <div id="tzRes"></div>
+    </div>
+
+    <div class="sh">Display &amp; brightness</div>
+    <div class="grp">
+      <div class="row"><span class="main">Auto brightness (light sensor)</span><input type="checkbox" class="tg" data-s="brightAuto"></div>
+      <div class="row"><span class="main">Auto adjustment</span><input type="range" min="-1" max="1" step="0.05" data-s="brightOffset" style="width:45%"></div>
+      <div class="row"><span class="main">Manual brightness</span><input type="range" min="0" max="1" step="0.01" data-s="brightManual" style="width:45%"></div>
+      <div class="row"><span class="main">Max brightness at night</span><input type="range" min="0" max="0.3" step="0.005" data-s="nightCap" style="width:45%"></div>
+      <div class="row"><span class="main">Always-on display (AOD)</span><input type="checkbox" class="tg" data-s="aod"></div>
+      <div class="row"><span class="main"><span>Idle brightness</span> <span class="s" id="idlePct"></span></span><input type="range" min="0" max="0.05" step="0.001" data-s="idleLevel" style="width:45%"></div>
+      <div class="row"><span class="main">Idle after (s)</span><input type="number" min="5" max="600" data-s="idleSec" style="width:80px"></div>
+      <div class="row"><span class="main">Double-tap when screen is off</span><input type="checkbox" class="tg" data-s="dt2w"></div>
+      <div class="row"><span class="main">24-hour time</span><input type="checkbox" class="tg" data-s="use24h"></div>
+      <div class="row"><span class="main">Night mode from</span><input type="time" data-s="nightStart"></div>
+      <div class="row"><span class="main">until</span><input type="time" data-s="nightEnd"></div>
+      <div class="row"><span class="main">Red clock at night (AOD)</span><input type="checkbox" class="tg" data-s="nightRed"></div>
+    </div>
+
+    <div class="sh">Alarms</div>
+    <div class="grp">
+      <div class="row"><span class="main">Default snooze (min)</span><input type="number" min="1" max="60" data-s="snoozeMin" style="width:70px"></div>
+      <div class="row"><span class="main">Sunrise light before (min)</span><input type="number" min="0" max="60" data-s="preAlarmMin" style="width:70px"></div>
+      <div class="row"><span class="main">Sunrise final brightness</span><input type="range" min="0.02" max="1" step="0.01" data-s="sunriseMax" style="width:45%"></div>
+      <div class="row"><span class="main">Keep screen on after the alarm (min)</span><input type="number" min="0" max="120" data-s="postAlarmMin" style="width:70px"></div>
+      <div class="row"><span class="main">Stop ringing after (min)</span><input type="number" min="1" max="60" data-s="ringMax" style="width:70px"></div>
+      <div class="row"><button class="link" onclick="post('ring',{})">Test alarm now</button></div>
+    </div>
+
+    <div class="sh">AI assistant</div>
+    <div class="grp">
+      <div class="row" style="display:block"><div class="pills" id="aiPills"></div></div>
+      <div class="row"><span class="main">Model</span><input type="text" data-s="aiModel" placeholder="gemini-2.5-flash"></div>
+      <div class="row" id="rowBase"><span class="main">Base URL</span><input type="text" data-s="aiBase" placeholder="https://api.openai.com/v1"></div>
+      <div class="row" id="rowBridge"><span class="main">Bridge URL</span><input type="text" data-s="aiBridge" placeholder="http://server:8787/ask"></div>
+      <div class="row"><span class="main"><span>Key / token</span> <span class="s" id="keySt"></span></span><input type="password" id="aiKey" placeholder="paste and press OK"><button class="link" onclick="saveS({aiKey:$('#aiKey').value});$('#aiKey').value=''">OK</button></div>
+    </div>
+
+    <div class="sh">ICS / CalDAV calendars (one URL per line)</div>
+    <div class="grp"><div class="row" style="display:block"><textarea id="ics" placeholder="https://user:pass@server/cal.ics"></textarea>
+      <div style="display:flex;align-items:center"><span class="s" id="calInfo" style="flex:1"></span><button class="link" onclick="saveS({ics:$('#ics').value})">Save</button></div>
+      <div class="s" style="margin-top:8px">Google Calendar: calendar.google.com → Settings → your calendar → "Integrate calendar" → copy the "Secret address in iCal format" and paste it here.</div></div></div>
+
+    <div class="sh">Todoist</div>
+    <div class="grp">
+      <div class="row"><span class="main"><span>API token</span> <span class="s" id="todoKeySt"></span><br><span class="s">Todoist → Settings → Integrations → Developer</span></span><input type="password" id="todoKey" placeholder="paste and press OK"><button class="link" onclick="saveS({todoistToken:$('#todoKey').value});$('#todoKey').value=''">OK</button></div>
+      <div class="row"><span class="main">Send new reminders to Todoist</span><input type="checkbox" class="tg" data-s="todoistPush"></div>
+      <div class="row"><span class="main s" id="todoInfo"></span><button class="link" onclick="post('todoist/sync')">Sync now</button></div>
+    </div>
+
+    <div class="sh">Security</div>
+    <div class="grp">
+      <div class="row"><span class="main">Access token</span><input type="password" id="tok" placeholder="unchanged"><button class="link" onclick="setToken()">OK</button></div>
+      <div class="row"><span class="main">Allow local network</span><input type="checkbox" class="tg" data-s="allowLan"></div>
+    </div>
+
+    <div class="sh">System</div>
+    <div class="grp">
+      <div class="row" style="display:block"><div style="margin-bottom:8px">Language</div><div class="pills" id="langPills"></div></div>
+      <div class="row"><button class="link" onclick="post('wake')">Turn the screen on</button></div>
+      <div class="row"><input type="text" id="msgTxt" placeholder="Show a message on the clock…" style="text-align:left;flex:1"><button class="link" onclick="post('message',{text:$('#msgTxt').value});$('#msgTxt').value=''">Send</button></div>
+      <div class="row"><button class="link" onclick="post('refresh')">Refresh weather and agenda</button></div>
+      <div class="row"><a class="link" href="/remote.apk" download>Download the Android remote app</a></div>
+      <div class="row"><span class="main s" id="ver"></span></div>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="tmodal" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="sheet">
+    <div class="top"><button class="link" onclick="$('#tmodal').classList.remove('on')">Cancel</button><b>Edit reminder</b><button class="link" style="font-weight:600" onclick="saveTask()">Save</button></div>
+    <div class="grp">
+      <div class="row"><input type="text" id="tTitle" style="text-align:left;flex:1"></div>
+      <div class="row"><span class="main">Date</span><input type="date" id="tDate"></div>
+      <div class="row"><span class="main">Time</span><input type="time" id="tTime"></div>
+      <div class="row"><span class="main">Sound</span><input type="checkbox" class="tg" id="tSound"></div>
+      <div class="row"><span class="main">Repeat until done</span><select id="tRepeat"></select></div>
+    </div>
+    <div class="grp" style="margin-top:20px"><div class="row"><button class="link" onclick="post('task/toggle',{id:editingTask});$('#tmodal').classList.remove('on')">Mark done / not done</button></div>
+      <div class="row"><button class="link" style="color:var(--rd)" onclick="post('task/delete',{id:editingTask});$('#tmodal').classList.remove('on')">Delete reminder</button></div></div>
+  </div>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeM()">
+  <div class="sheet">
+    <div class="top"><button class="link" onclick="closeM()">Cancel</button><b id="mTitle">Alarm</b><button class="link" style="font-weight:600" onclick="saveAlarm()">Save</button></div>
+    <div style="text-align:center;margin:10px 0 18px"><input type="time" id="aTime" style="font-size:48px;text-align:center;font-weight:300"></div>
+    <div class="grp">
+      <div class="row" style="display:block"><div style="margin-bottom:10px">Repeat</div><div class="days" id="aDays"></div></div>
+      <div class="row"><span class="main">Label</span><input type="text" id="aLabel" placeholder="Alarm"></div>
+      <div class="row"><span class="main">Sound</span><select id="aSound"></select><button class="link" onclick="preview()">▶︎</button></div>
+      <div class="row"><span class="main">Volume</span><input type="range" min="5" max="100" id="aVol" style="width:50%"></div>
+      <div class="row"><span class="main">Gradual volume</span><select id="aRamp"><option value="0">Off</option><option value="15">15 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option></select></div>
+      <div class="row"><span class="main">Snooze</span><input type="checkbox" class="tg" id="aSnooze"></div>
+      <div class="row"><span class="main">Snooze minutes</span><input type="number" min="1" max="60" id="aSnzMin" style="width:70px"></div>
+    </div>
+    <div class="grp" style="margin-top:20px" id="aDelWrap"><div class="row"><button class="link" style="color:var(--rd)" onclick="delAlarm()">Delete alarm</button></div></div>
+  </div>
+</div>
+
+<script>
+// ---------- i18n: English is the base language; Spanish translations below.
+const ES={
+ 'Ringing':'Sonando','Stop':'Detener','Alarms':'Alarmas','Reminders':'Recordatorios','Agenda':'Agenda','Assistant':'Asistente','Settings':'Ajustes',
+ 'With a time, the clock plays a chime and shows a message':'Con hora, el despertador avisa con un sonido y un mensaje','Clear completed':'Borrar completados',
+ 'New reminder':'Nuevo recordatorio','What should I remind you?':'¿Qué hay que recordar?','Date':'Fecha','Time':'Hora','(optional, rings)':'(opcional, avisa)','Add':'Añadir',
+ 'Next 7 days (calendars + local events)':'Próximos 7 días (calendarios + eventos locales)','Local events':'Eventos locales','New event':'Nuevo evento',
+ 'Title':'Título','Meeting':'Reunión','Start':'Inicio','(empty = all day)':'(vacío = todo el día)','End':'Fin','Location':'Lugar','optional':'opcional','Add event':'Añadir evento',
+ 'Clear':'Borrar','Plan my day tomorrow…':'Planifícame mañana…','Send':'Enviar',
+ 'Battery (always plugged in)':'Batería (siempre enchufada)','Charge limit':'Límite de carga','Weather locations':'Ubicaciones del tiempo','Add city…':'Añadir ciudad…','Search':'Buscar',
+ 'Time zone':'Zona horaria','Current':'Actual','Search zone (London, New York…)':'Buscar zona (Madrid, Canarias…)',
+ 'Display & brightness':'Pantalla y brillo','Auto brightness (light sensor)':'Brillo automático (sensor de luz)','Auto adjustment':'Ajuste automático','Manual brightness':'Brillo manual',
+ 'Max brightness at night':'Brillo máximo de noche','Always-on display (AOD)':'Siempre visible (AOD)','Idle brightness':'Brillo en reposo','Idle after (s)':'Reposo tras (s)',
+ 'Double-tap when screen is off':'Doble toque con pantalla apagada','24-hour time':'Formato 24 h','Night mode from':'Modo noche desde','until':'hasta','Red clock at night (AOD)':'Hora en rojo de noche (AOD)',
+ 'Default snooze (min)':'Posponer por defecto (min)','Sunrise light before (min)':'Luz de amanecer antes (min)','Sunrise final brightness':'Brillo final del amanecer',
+ 'Keep screen on after the alarm (min)':'Pantalla encendida tras la alarma (min)','Stop ringing after (min)':'Dejar de sonar tras (min)','Test alarm now':'Probar alarma ahora',
+ 'AI assistant':'Asistente IA','Model':'Modelo','Base URL':'URL base','Bridge URL':'URL del puente','Key / token':'Clave / token','paste and press OK':'pegar y pulsar OK',
+ 'ICS / CalDAV calendars (one URL per line)':'Calendarios ICS / CalDAV (una URL por línea)','Save':'Guardar','Security':'Seguridad','Access token':'Token de acceso','unchanged':'sin cambios',
+ 'Allow local network':'Permitir red local','System':'Sistema','Language':'Idioma','Turn the screen on':'Encender la pantalla','Show a message on the clock…':'Mostrar un mensaje en el despertador…',
+ 'Refresh weather and agenda':'Actualizar tiempo y agenda','Download the Android remote app':'Descargar la app remota para Android',
+ 'Cancel':'Cancelar','Alarm':'Alarma','Repeat':'Repetir','Label':'Etiqueta','Sound':'Sonido','Volume':'Volumen','Gradual volume':'Subida gradual','Off':'No','Snooze':'Posponer','Snooze minutes':'Minutos al posponer','Delete alarm':'Eliminar alarma',
+ 'Tap a reminder to edit it':'Toca un recordatorio para editarlo','(alert on the clock)':'(aviso en el despertador)','Repeat until done':'Repetir hasta completarlo',
+ 'Send now':'Enviar ahora','Later (10 min)':'Más tarde (10 min)','Done':'Hecho','Close':'Cerrar','Edit reminder':'Editar recordatorio','Mark done / not done':'Marcar hecho / pendiente',
+ 'Delete reminder':'Eliminar recordatorio','API token':'Token de API','Todoist → Settings → Integrations → Developer':'Todoist → Ajustes → Integraciones → Desarrollador',
+ 'Send new reminders to Todoist':'Enviar los recordatorios nuevos a Todoist','Sync now':'Sincronizar','Not connected':'Sin conectar','Synced at':'Sincronizado a las','Syncing…':'Sincronizando…',
+ 'Google Calendar: calendar.google.com → Settings → your calendar → "Integrate calendar" → copy the "Secret address in iCal format" and paste it here.':'Google Calendar: calendar.google.com → Configuración → tu calendario → «Integrar el calendario» → copia la «Dirección secreta en formato iCal» y pégala aquí.',
+ // dynamic
+ 'Next: ':'Próxima: ','No active alarms':'No hay alarmas activas','No alarms. Tap ＋':'Sin alarmas. Pulsa ＋','Snoozed until':'Pospuesta hasta','snooze':'posponer',
+ 'Nothing pending':'Nada pendiente','No events':'Sin eventos','None':'Ninguno','all day':'todo el día','All day':'Todo el día','Delete':'Eliminar',
+ 'every day':'todos los días','weekdays':'entre semana','weekends':'fines de semana','primary':'principal','Primary':'Principal','Remove':'Quitar','No results':'Sin resultados',
+ 'Full':'Completa','(saved)':'(guardada)','⚠️ missing key (Settings)':'⚠️ falta la clave (Ajustes)','Gemini CLI bridge':'Puente Gemini CLI','OpenAI / compatible':'OpenAI / compatible','CLI bridge':'Puente CLI',
+ 'Plan my day tomorrow':'Planifícame mañana','Set an alarm at 7:15 on weekdays':'Pon una alarma a las 7:15 entre semana','What\'s the weather this weekend?':'¿Qué tiempo hará el fin de semana?',
+ 'Remind me to call the doctor tomorrow at 10':'Recuérdame llamar al médico mañana a las 10','Automatic':'Automático','Error: ':'Error: ','Title and date are required':'Título y fecha son obligatorios',
+ 'Delete this alarm?':'¿Eliminar esta alarma?','Also change the time zone to':'¿Cambiar también la zona horaria a','Clock access token:':'Token de acceso del despertador:',
+ 'New alarm':'Nueva alarma','Edit alarm':'Editar alarma','no telemetry':'sin telemetría','charging':'cargando','full':'completa','on battery':'con batería',
+ 'plugged in, not charging':'enchufada sin cargar','paused (limit':'en pausa (límite'
+};
+let LANG='en';
+const t=s=>LANG==='es'&&ES[s]!==undefined?ES[s]:s;
+const ORIG=new WeakMap();
+function applyI18n(){
+  const walk=n=>{for(const c of n.childNodes){
+    if(c.nodeType===3){const raw=ORIG.has(c)?ORIG.get(c):c.nodeValue;if(!ORIG.has(c))ORIG.set(c,raw);const k=raw.trim();if(k&&ES[k]!==undefined)c.nodeValue=raw.replace(k,t(k))}
+    else if(c.nodeType===1&&!['SCRIPT','STYLE'].includes(c.tagName)&&!c.hasAttribute('data-dyn')){
+      if(c.placeholder!==undefined&&c.getAttribute('placeholder')){if(!c.dataset.ph)c.dataset.ph=c.getAttribute('placeholder');c.placeholder=t(c.dataset.ph)}
+      walk(c)}}};
+  for(const id of ['remTxt','tRepeat','newTaskRepeat','alarms','tasks','agenda','events','chat','locs','geoRes','tzRes','chgPills','aiPills','langPills','snzBtns'])document.getElementById(id)?.setAttribute('data-dyn','');
+  walk(document.body);document.documentElement.lang=LANG;
+}
+
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null, editing=null, days=0, tab=localStorage.tab||'alarms', zones=null, asking=false;
+const DL=()=>LANG==='es'?['L','M','X','J','V','S','D']:['M','T','W','T','F','S','S'];
+const DS=()=>LANG==='es'?['lun','mar','mié','jue','vie','sáb','dom']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const WMO={0:['Clear','Despejado'],1:['Mostly clear','Mayormente despejado'],2:['Partly cloudy','Parcialmente nublado'],3:['Cloudy','Nublado'],45:['Fog','Niebla'],48:['Fog','Niebla'],51:['Drizzle','Llovizna'],53:['Drizzle','Llovizna'],55:['Drizzle','Llovizna'],61:['Light rain','Lluvia débil'],63:['Rain','Lluvia'],65:['Heavy rain','Lluvia intensa'],71:['Light snow','Nieve débil'],73:['Snow','Nieve'],75:['Heavy snow','Nevada intensa'],80:['Showers','Chubascos'],81:['Heavy showers','Chubascos fuertes'],82:['Violent showers','Chubascos torrenciales'],95:['Thunderstorm','Tormenta'],96:['Thunderstorm with hail','Tormenta con granizo'],99:['Thunderstorm with hail','Tormenta con granizo']};
+const wmo=c=>(WMO[c]||['',''])[LANG==='es'?1:0];
+const pad=n=>String(n).padStart(2,'0');
+const hm=(h,m)=>S&&!S.settings.use24h?`${h%12||12}:${pad(m)} ${LANG==='es'?(h<12?'a. m.':'p. m.'):(h<12?'AM':'PM')}`:`${pad(h)}:${pad(m)}`;
+const tms=ms=>{const d=new Date(ms);return hm(d.getHours(),d.getMinutes())};
+const pct=v=>{const l=Math.floor(v*254)+1,p=l*100/255;return p<10?p.toFixed(1)+' %':Math.floor(p)+' %'};
+const locale=()=>LANG==='es'?'es-ES':'en-US';
+function rep(d){if(!d)return'';if(d==127)return t('every day');if(d==31)return t('weekdays');if(d==96)return t('weekends');return DS().filter((_,i)=>d&(1<<i)).join(', ')}
+
+async function api(path,opt={}){
+  const h={'Content-Type':'application/json'}; if(localStorage.tok)h['X-Token']=localStorage.tok;
+  const r=await fetch('/api/'+path,{...opt,headers:h});
+  if(r.status===401){const tk=prompt(t('Clock access token:'));if(tk!==null){localStorage.tok=tk;return api(path,opt)}throw new Error('token')}
+  if(!r.ok)throw new Error(await r.text());
+  return r.json();
+}
+async function post(p,b={}){try{S=await api(p,{method:'POST',body:JSON.stringify(b)});render();return S}catch(e){alert(t('Error: ')+e.message)}}
+async function load(){try{S=await api('state');render()}catch(e){console.log(e)}}
+function saveS(o){return post('settings',o)}
+
+function render(){
+  if(!S)return;
+  const s=S.settings, lg=s.language==='auto'?((navigator.language||'en').startsWith('es')?'es':'en'):s.language;
+  if(lg!==LANG){LANG=lg;applyI18n()}
+  const now=new Date(), prim=s.locations[0]||{};
+  $('#clock').textContent=hm(now.getHours(),now.getMinutes());
+  $('#date').textContent=now.toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'});
+  const w=S.weather[prim.id]; $('#wx').innerHTML=w?`<b>${Math.round(w.temp)}°</b>${esc(prim.name)} · ${wmo(w.code)}`:esc(prim.name||'');
+  $('#ring').classList.toggle('on',!!S.ringing);
+  if(S.ringing){$('#ringTxt').textContent='⏰ '+S.ringing.label;
+    $('#snzBtns').innerHTML=[S.ringing.snoozeMin,5,10,15,30].filter((v,i,a)=>a.indexOf(v)===i).map(m=>`<button class="btn" onclick="post('snooze',{minutes:${m}})">+${m} min</button>`).join(' ')}
+  $('#nextTxt').textContent=S.nextAlarm?t('Next: ')+S.nextAlarm.text:t('No active alarms');
+  $('#alarms').innerHTML=S.alarms.length?S.alarms.map(a=>{
+    const snz=a.snoozeAt>Date.now()?`<div class="s" style="color:var(--or)">${t('Snoozed until')} ${tms(a.snoozeAt)}</div>`:'';
+    return `<div class="row ${a.enabled?'':'off'}"><div class="main" onclick="editAlarm(${a.id})" style="cursor:pointer">
+      <div class="big">${hm(a.hour,a.minute)}</div><div class="t">${esc(a.label)}${a.days?', '+rep(a.days):''} · ${t('snooze')} ${a.snoozeMin} min</div>${snz}</div>
+      <input type="checkbox" class="tg" ${a.enabled?'checked':''} onchange="post('alarm',{id:${a.id},enabled:this.checked})"></div>`}).join('')
+    :`<div class="muted">${t('No alarms. Tap ＋')}</div>`;
+  const tasks=[...S.tasks].sort((a,b)=>(a.done-b.done)||((a.due||'9999').localeCompare(b.due||'9999'))||(a.created-b.created));
+  const rl=m=>(S.repeatOptions.find(o=>o.min==m)||{label:m+' min'}).label;
+  $('#tasks').innerHTML=tasks.length?tasks.map(x=>{const meta=[];if(x.due)meta.push(esc(x.due.replace('T',' · ')));if(x.due.length>10)meta.push(x.sound?'🔔':'🔕');
+    if(x.repeatMin>0)meta.push('↻ '+esc(rl(x.repeatMin)));if(x.source==='todoist')meta.push('Todoist');
+    return `<div class="row ${x.done?'done':''}"><div class="chk ${x.done?'on':''}" onclick="post('task/toggle',{id:${x.id}})"></div>
+    <div class="main" style="cursor:pointer" onclick="editTask(${x.id})"><div class="t">${esc(x.title)}</div>${meta.length?`<div class="s">${meta.join(' · ')}</div>`:''}</div>
+    <button class="link" style="color:var(--l3)" onclick="post('task/delete',{id:${x.id}})">✕</button></div>`}).join(''):`<div class="muted">${t('Nothing pending')}</div>`;
+  const rs=$('#newTaskRepeat'); if(!rs.options.length||rs.dataset.lang!==LANG){rs.dataset.lang=LANG;rs.innerHTML=S.repeatOptions.map(o=>`<option value="${o.min}">${esc(o.label)}</option>`).join('');
+    $('#tRepeat').innerHTML=rs.innerHTML}
+  const bn=S.banner&&S.banner.taskIds&&S.banner.taskIds.length?S.banner:null;
+  $('#remCard').classList.toggle('on',!!bn); if(bn)$('#remTxt').textContent='🔔 '+bn.title+': '+bn.text.replace(/\n/g,'  ');
+  const td=S.todoist; const tdInfo=!td.connected?t('Not connected'):(td.error?t('Error: ')+td.error:(td.synced?t('Synced at')+' '+tms(td.synced):t('Syncing…')));
+  $('#todoInfo').textContent=tdInfo; $('#todoSt').textContent=td.connected?'· Todoist: '+tdInfo:''; $('#todoKeySt').textContent=td.connected?t('(saved)'):'';
+  let last='';
+  $('#agenda').innerHTML=S.agenda.length?S.agenda.map(e=>{const d=new Date(e.start);const k=d.toDateString();let h='';
+    if(k!==last){last=k;h=`<div class="sh" style="margin:14px 16px 4px">${d.toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'short'})}</div>`}
+    return h+`<div class="row"><div class="bar ${e.local?'loc':''}"></div><div class="main"><div class="t">${esc(e.title)}</div>
+      <div class="s">${e.allDay?t('All day'):tms(e.start)+(e.end>e.start?' – '+tms(e.end):'')}${e.location?' · '+esc(e.location):''}</div></div></div>`}).join('')
+    :`<div class="muted">${t('No events')}</div>`;
+  $('#events').innerHTML=S.events.length?S.events.map(e=>`<div class="row"><div class="main"><div class="t">${esc(e.title)}</div>
+    <div class="s">${esc(e.date)} ${e.start?esc(e.start)+(e.end?'–'+esc(e.end):''):t('all day')}</div></div>
+    <button class="link" style="color:var(--rd)" onclick="post('event/delete',{id:${e.id}})">${t('Delete')}</button></div>`).join(''):`<div class="muted">${t('None')}</div>`;
+  // Assistant
+  const prov={gemini:'Gemini',openai:'OpenAI-compatible',bridge:t('Gemini CLI bridge')}[s.aiProvider];
+  $('#aiInfo').textContent=`${prov}${s.aiProvider!=='bridge'?' · '+s.aiModel:''}${s.hasAiKey||s.aiProvider==='bridge'?'':' · '+t('⚠️ missing key (Settings)')}`;
+  const ch=$('#chat'); const atBottom=ch.scrollTop+ch.clientHeight>=ch.scrollHeight-30;
+  ch.innerHTML=(S.chat.length?S.chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.text)}</div>`).join('')
+    :`<div class="sugs">${['Plan my day tomorrow','Set an alarm at 7:15 on weekdays','What\'s the weather this weekend?','Remind me to call the doctor tomorrow at 10'].map(x=>`<button onclick="ask(this.textContent)">${esc(t(x))}</button>`).join('')}</div>`)
+    +((S.thinking||asking)?'<div class="msg a dots"><span></span><span></span><span></span></div>':'');
+  if(atBottom)ch.scrollTop=ch.scrollHeight;
+  // Settings
+  document.querySelectorAll('[data-s]').forEach(el=>{if(document.activeElement===el)return;const v=s[el.dataset.s];if(el.type==='checkbox')el.checked=!!v;else el.value=v});
+  $('#idlePct').textContent=pct(s.idleLevel);
+  const b=S.battery; $('#batLvl').textContent=b.level+' %'; $('#batSt').textContent=b.state+(b.temperature?` · ${b.temperature} °C`:'');
+  $('#chgPills').innerHTML=[50,60,70,80,90,100].map(v=>`<button class="${s.chargeLimit==v?'on':''}" onclick="saveS({chargeLimit:${v}})">${v==100?t('Full'):v+' %'}</button>`).join('');
+  $('#aiPills').innerHTML=[['gemini','Gemini'],['openai',t('OpenAI / compatible')],['bridge',t('CLI bridge')]].map(([k,n])=>`<button class="${s.aiProvider==k?'on':''}" onclick="saveS({aiProvider:'${k}'})">${n}</button>`).join('');
+  $('#langPills').innerHTML=[['auto',t('Automatic')],['en','English'],['es','Español']].map(([k,n])=>`<button class="${s.language==k?'on':''}" onclick="saveS({language:'${k}'})">${n}</button>`).join('');
+  $('#rowBase').style.display=s.aiProvider==='openai'?'':'none'; $('#rowBridge').style.display=s.aiProvider==='bridge'?'':'none';
+  $('#keySt').textContent=s.hasAiKey?t('(saved)'):'';
+  $('#locs').innerHTML=s.locations.map((l,i)=>`<div class="row"><div class="main"><div class="t">${esc(l.name)}${i==0?' · '+t('primary'):''}</div><div class="s">${esc(l.region||'')} ${S.weather[l.id]?'· '+Math.round(S.weather[l.id].temp)+'°':''}</div></div>
+    ${i>0?`<button class="link" onclick="post('location/primary',{id:${l.id}})">${t('Primary')}</button>`:''}
+    ${s.locations.length>1?`<button class="link" style="color:var(--rd)" onclick="post('location/delete',{id:${l.id}})">${t('Remove')}</button>`:''}</div>`).join('');
+  $('#tzCur').textContent=S.tz;
+  if(document.activeElement!==$('#ics'))$('#ics').value=s.ics;
+  $('#calInfo').textContent=S.calErr?t('Error: ')+S.calErr:'';
+  $('#ver').textContent=`Rewake ${S.version} · ${S.tz} · MCP: ${location.origin}/mcp · ${t('no telemetry')}`;
+}
+
+document.querySelectorAll('[data-s]').forEach(el=>el.addEventListener('change',()=>{
+  const k=el.dataset.s;let v=el.type==='checkbox'?el.checked:el.value;if(el.type==='number'||el.type==='range')v=+v;saveS({[k]:v})}));
+function setToken(){const v=$('#tok').value;post('settings',{token:v}).then(()=>{localStorage.tok=v;$('#tok').value=''})}
+async function geo(){const q=$('#cityQ').value.trim();if(!q)return;const r=await api('geocode?q='+encodeURIComponent(q));
+  window._geo=r;
+  $('#geoRes').innerHTML=r.map((p,i)=>`<div class="row"><div class="main"><div class="t">${esc(p.name)}</div><div class="s">${esc([p.region,p.country,p.tz].filter(Boolean).join(' · '))}</div></div>
+    <button class="link" onclick="addLoc(${i},false)">${t('Add')}</button><button class="link" onclick="addLoc(${i},true)">${t('Primary')}</button></div>`).join('')||`<div class="muted">${t('No results')}</div>`}
+function addLoc(i,primary){const p=window._geo[i];const useTz=primary&&p.tz&&p.tz!==S.tz&&confirm(`${t('Also change the time zone to')} ${p.tz}?`);
+  post('location',{name:p.name,region:[p.region,p.country].filter(Boolean).join(', '),lat:p.lat,lon:p.lon,tz:p.tz,primary,useTz});$('#geoRes').innerHTML='';$('#cityQ').value=''}
+async function tzSearch(){const q=$('#tzQ').value.trim().replace(/ /g,'_').toLowerCase();if(!zones)zones=await api('timezones');
+  $('#tzRes').innerHTML=q?zones.filter(z=>z.toLowerCase().includes(q)).slice(0,20).map(z=>`<div class="row" style="cursor:pointer" onclick="saveS({timezone:'${z}'});$('#tzQ').value='';$('#tzRes').innerHTML=''"><span class="main">${z.replace(/_/g,' ')}</span></div>`).join(''):''}
+const today=()=>{const n=new Date();return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`};
+function addTask(){const x=$('#newTask').value.trim();if(!x)return;let d=$('#newTaskDue').value,h=$('#newTaskTime').value;
+  if(h&&!d)d=today();
+  post('task',{title:x,due:h?`${d}T${h}`:d,sound:$('#newTaskSound').checked,repeatMin:h?+$('#newTaskRepeat').value:0});
+  ['#newTask','#newTaskDue','#newTaskTime'].forEach(q=>$(q).value='')}
+// Shows the reminder on the clock right away (alert at the current minute)
+function sendNow(){const x=$('#newTask').value.trim();if(!x)return;const n=new Date();
+  post('task',{title:x,due:`${today()}T${pad(n.getHours())}:${pad(n.getMinutes())}`,sound:$('#newTaskSound').checked,repeatMin:+$('#newTaskRepeat').value});$('#newTask').value=''}
+let editingTask=null;
+function editTask(id){const x=S.tasks.find(q=>q.id===id);if(!x)return;editingTask=id;
+  $('#tTitle').value=x.title;$('#tDate').value=x.due.slice(0,10);$('#tTime').value=x.due.length>10?x.due.slice(11,16):'';
+  $('#tSound').checked=x.sound;$('#tRepeat').value=String(x.repeatMin);$('#tmodal').classList.add('on')}
+function saveTask(){const d=$('#tDate').value,h=$('#tTime').value;
+  post('task',{id:editingTask,title:$('#tTitle').value.trim(),due:h?`${d||today()}T${h}`:d,sound:$('#tSound').checked,repeatMin:h?+$('#tRepeat').value:0});$('#tmodal').classList.remove('on')}
+function addEvent(){const b={title:$('#evTitle').value.trim(),date:$('#evDate').value,start:$('#evStart').value,end:$('#evEnd').value,location:$('#evLoc').value.trim()};
+  if(!b.title||!b.date){alert(t('Title and date are required'));return}post('event',b);['#evTitle','#evStart','#evEnd','#evLoc'].forEach(q=>$(q).value='')}
+async function ask(x){const txt=(x||$('#aiIn').value).trim();if(!txt||asking)return;$('#aiIn').value='';asking=true;
+  S.chat.push({role:'user',text:txt});render();try{S=await api('assistant',{method:'POST',body:JSON.stringify({text:txt})})}catch(e){alert(t('Error: ')+e.message)}asking=false;render()}
+
+function drawDays(){const L=DL();$('#aDays').innerHTML=L.map((l,i)=>`<button class="${days&(1<<i)?'on':''}" onclick="days^=${1<<i};drawDays()">${l}</button>`).join('')}
+function editAlarm(id){
+  const a=S.alarms.find(x=>x.id===id)||{hour:7,minute:0,label:t('Alarm'),days:0,sound:'builtin:amanecer',volume:70,ramp:30,snooze:true,snoozeMin:S.settings.snoozeMin};
+  editing=id||null;days=a.days;$('#mTitle').textContent=id?t('Edit alarm'):t('New alarm');
+  $('#aTime').value=`${pad(a.hour)}:${pad(a.minute)}`;$('#aLabel').value=a.label;$('#aVol').value=a.volume;
+  $('#aRamp').value=String([0,15,30,60,120,300,600].reduce((p,c)=>Math.abs(c-a.ramp)<Math.abs(p-a.ramp)?c:p,0));$('#aSnooze').checked=a.snooze;$('#aSnzMin').value=a.snoozeMin;
+  $('#aSound').innerHTML=S.sounds.map(([k,n])=>`<option value="${esc(k)}" ${k===a.sound?'selected':''}>${esc(n)}</option>`).join('');
+  $('#aDelWrap').style.display=id?'':'none';drawDays();$('#modal').classList.add('on')}
+function closeM(){$('#modal').classList.remove('on');api('preview/stop',{method:'POST',body:'{}'}).catch(()=>{})}
+function saveAlarm(){const [h,m]=($('#aTime').value||'07:00').split(':').map(Number);
+  const b={hour:h,minute:m,label:$('#aLabel').value||t('Alarm'),days,sound:$('#aSound').value,volume:+$('#aVol').value,ramp:+$('#aRamp').value,snooze:$('#aSnooze').checked,snoozeMin:+$('#aSnzMin').value||10,enabled:true};
+  if(editing)b.id=editing;post('alarm',b);closeM()}
+function delAlarm(){if(editing&&confirm(t('Delete this alarm?'))){post('alarm/delete',{id:editing});closeM()}}
+function preview(){api('preview',{method:'POST',body:JSON.stringify({sound:$('#aSound').value})}).catch(()=>{})}
+
+function setTab(x){tab=x;localStorage.tab=x;document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===x));
+  document.querySelectorAll('section').forEach(sec=>sec.classList.toggle('hide',sec.id!=='t-'+x))}
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+setTab(tab);load();setInterval(()=>{if(!asking)load()},8000);setInterval(render,15000);
+</script>
+</body>
+</html>

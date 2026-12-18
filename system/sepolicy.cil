@@ -1,0 +1,4 @@
+
+; rewake: allow init to start the rewake service as root (su domain, userdebug builds)
+(allow init su (process (transition siginh rlimitinh noatsecure)))
+(allow su system_file (file (entrypoint)))

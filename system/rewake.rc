@@ -1,0 +1,10 @@
+# Rewake root service: Tailscale (userspace, no telemetry) + root daemon.
+# Needs the SELinux rule in sepolicy.cil (init -> su transition).
+service rewake /system/bin/sh /system/bin/rewake-boot.sh
+    user root
+    group root inet net_raw net_admin
+    seclabel u:r:su:s0
+    disabled
+
+on property:sys.boot_completed=1
+    start rewake

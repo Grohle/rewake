@@ -1,0 +1,18 @@
+127.0.0.1       localhost
+::1             ip6-localhost
+# --- Rewake: telemetry blocklist ---
+0.0.0.0 log.tailscale.io
+0.0.0.0 log.tailscale.com
+0.0.0.0 logs.tailscale.com
+0.0.0.0 connectivitycheck.gstatic.com
+0.0.0.0 www.google.com
+0.0.0.0 clients3.google.com
+0.0.0.0 time.android.com
+0.0.0.0 supl.google.com
+0.0.0.0 remoteprovisioning.googleapis.com
+0.0.0.0 android.googleapis.com
+0.0.0.0 www.googleapis.com
+0.0.0.0 play.googleapis.com
+0.0.0.0 firebaselogging-pa.googleapis.com
+0.0.0.0 app-measurement.com
+0.0.0.0 settings.crashlytics.com
