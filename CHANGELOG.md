@@ -1,0 +1,42 @@
+# Changelog
+
+## 1.0.1 (2026-12-18)
+
+Split layout for the **Donut split case**:
+- **Clock-only mode in the split layout.** Swipe right on either pane. The big pane keeps only the
+  time; the small pane shows the date in the style of the clock face:
+  - flip cards (weekday · day · month), with the same flip animation as the clock;
+  - a small cream clock or donut with the day in its dial;
+  - iOS-style text.
+
+  Swipe left to bring the widgets back. The choice is remembered, like the full layout's clock page.
+- **Always-on display in the split layout**: the time in the big pane and the date (plus the next
+  alarm) in the small one. Both are on black, red at night, and each walks on its own path to
+  prevent burn-in. The date keeps clear of the frame's rounded corners.
+
+Other changes:
+- **No system pop-up when an alarm rings** while Rewake is on screen: the ringing screen is the only
+  thing shown. If the tablet is off or another app is open, the system's full-screen alarm
+  notification is still used as a safety net.
+- **Night red**: softer, deeper red for the always-on display (it used to saturate to pure red).
+
+## 1.0.0 (2026-12-18)
+
+First public release.
+- Launcher with alarms:
+  - sunrise light and a gradual volume ramp in decibels (off, 15 s … 10 min);
+  - timers, stopwatch, one-time alarms on a date.
+- Calendar page (ICS + local events), reminders with Todoist two-way sync, weather for several
+  cities, always-on display, charge limit.
+- Six clock faces: Modern, Flip, Flip black, Flip cards, Cream, Donut. Swipe-to-zoom clock,
+  configurable home widgets, hideable and reorderable pages, long-press menus.
+- Split layout for a case with a divider bar, with calibration and an on-screen guide.
+- Offline voice assistant in Spanish and English:
+  - Vosk, a deterministic parser, grounded small talk;
+  - Qwen3 0.6B through llama.cpp with grammar-constrained output;
+  - live cards, confirmations, undo;
+  - Piper voices with whisper mode.
+- Remote control over Tailscale: web panel, Android remote app, REST API, MCP server, CLI and a
+  Gemini CLI bridge.
+- Scripts for a Google-free Lenovo Tab K10 (LineageOS GSI, on-device system image, root daemon) and
+  a porting guide for other tablets.

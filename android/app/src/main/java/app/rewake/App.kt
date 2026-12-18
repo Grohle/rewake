@@ -72,3 +72,10 @@ class RemoteService : Service() {
         super.onDestroy()
     }
 }
+
+/** Whether one of Rewake's activities is in the foreground (no system alarm pop-up over our own screens). */
+object UiState {
+    private val count = java.util.concurrent.atomic.AtomicInteger()
+    val visible: Boolean get() = count.get() > 0
+    fun resumed(on: Boolean) { if (on) count.incrementAndGet() else count.updateAndGet { maxOf(0, it - 1) } }
+}

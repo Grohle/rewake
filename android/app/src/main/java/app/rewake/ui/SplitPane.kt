@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -123,6 +124,42 @@ fun SplitClockInfo(st: AppState, now: androidx.compose.runtime.State<LocalDateTi
             AlarmIcon(ink, 24.dp)
             Spacer(Modifier.size(8.dp))
             Txt(app.rewake.Fmt.time(next.second.hour, next.second.minute, s.use24h) + "  " + next.first.label, 24.sp, color = ink, weight = FontWeight.SemiBold, maxLines = 1)
+        }
+    }
+}
+
+
+/**
+ * Small pane of the split layout in clock-only mode and on the always-on display: the date in the style of
+ * the clock face, plus the next alarm. [aod] = always-on display: black, dim, walking for burn-in, red at night.
+ */
+@Composable
+fun SplitDatePane(st: AppState, now: androidx.compose.runtime.State<LocalDateTime>, aod: Boolean, modifier: Modifier) {
+    val s = st.settings
+    val minute = now.value.withSecond(0).withNano(0)
+    val night = app.rewake.Night.isNight(minute.toLocalTime(), s)
+    val theme = if (aod && !s.clockAod) "ios" else s.clockTheme
+    val bg = if (aod || theme == "ios") Color.Black else ClockStyle.bg(s)
+    val ink = if (aod && theme == "ios") (if (night && s.nightRed) Color(0xFFB3261E) else Color(0xFF8E8E93)) else ClockStyle.ink(bg)
+    val next = androidx.compose.runtime.remember(minute, st.alarms) { app.rewake.AlarmScheduler.nextOverall(st.alarms, java.time.ZonedDateTime.now()) }
+    // keep clear of the frame's rounded outer corners while walking
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.background(bg).padding(vertical = 30.dp, horizontal = 12.dp)
+        .then(if (aod && night && s.nightRed && theme != "ios") Modifier.nightRed() else Modifier)) {
+        // burn-in: a different walk than the clock pane's, one step per minute (smaller steps when awake)
+        val m = minute.hour * 60 + minute.minute
+        val fx = ((m * 53) % 100) / 100f
+        val fy = ((m * 29) % 100) / 100f
+        val cw = maxWidth * (if (aod) 0.72f else 0.86f); val ch = maxHeight * (if (aod) 0.62f else 0.78f)
+        val ox = if (aod) (maxWidth - cw) * fx else (maxWidth - cw) / 2 + if (s.burnIn) (((m % 7) - 3) * 3).dp else 0.dp
+        val oy = if (aod) (maxHeight - ch) * fy else (maxHeight - ch) / 2 + if (s.burnIn) ((((m / 7) % 5) - 2) * 3).dp else 0.dp
+        Column(Modifier.offset(x = ox, y = oy).size(cw, ch), horizontalAlignment = Alignment.CenterHorizontally) {
+            ThemedDate(theme, ClockStyle.body(s), minute.toLocalDate(), Modifier.weight(1f).fillMaxWidth(), animate = !aod, ink = ink)
+            if (next != null) Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                val c = if (aod) ink.copy(alpha = 0.8f) else ClockStyle.ink2(bg)
+                AlarmIcon(c, 20.dp)
+                Spacer(Modifier.size(6.dp))
+                Txt(app.rewake.Fmt.time(next.second.hour, next.second.minute, s.use24h), 20.sp, color = c, weight = FontWeight.Medium)
+            }
         }
     }
 }

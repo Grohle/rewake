@@ -77,6 +77,7 @@ manage it from your phone or any computer in the world through your own Tailscal
 - [How it works](#how-it-works)
 - [Known issues](#known-issues)
 - [Troubleshooting](#troubleshooting)
+- [Changelog](CHANGELOG.md)
 - [Support the project](#support-the-project)
 - [Licence](#licence)
 - [Acknowledgments](#acknowledgments)
@@ -141,14 +142,28 @@ they are sharp at any size and cost nothing:
 - **Charge limit** (full system on supported tablets): 50, 60, 70, 80, 90 % or full. The tablet
   stays plugged in forever and runs from the charger without wearing the battery.
 
-### Split layout for a physical case
+### Split layout for the Donut split case
 
-For 3D-printed cases with a vertical divider bar (2/3 of the width on the Tab K10), **Settings →
-Home screen → Layout → Split** shows the clock, alarms, the assistant and the always-on display
-only in the big pane. The side pane holds the widgets and a dock (assistant, Alarms, Calendar,
-Timers, Settings). Bar position and width can be calibrated with an on-screen guide.
+Made for the **Donut split case**, a 3D-printed case whose front frame has a vertical bar at 2/3 of the
+screen (on the Tab K10: centred at pixel 1280, 7 mm wide). Turn it on in **Settings → Home screen →
+Layout → Split**.
 
-<p align="center"><img src="docs/media/split_mockup.png" width="620" alt="Split layout"></p>
+- **Clock pane (2/3)**: the time in your clock face, the date and the next alarm. The ringing screen,
+  the sunrise light, reminder cards and the assistant appear only here.
+- **Side pane (1/3)**: your widgets stacked, plus a dock with the assistant, Alarms, Calendar, Timers and
+  Settings. Pages open in the clock pane, with a "‹ Clock" button to go back.
+- **Clock only**: swipe right on either pane. The big pane keeps just the time; the small one shows the
+  date in the style of your clock face (flip cards, a little cream clock, a little donut, or iOS-style text).
+- **Always-on display**: the time in the big pane and the date in the small one, both on black, red at night,
+  each walking slowly to prevent burn-in.
+- **Calibration**: bar position (±80 px) and width, with an on-screen guide (red = must be under the bar).
+
+<p align="center">
+  <img src="docs/media/split_donut.png" width="400" alt="Split layout with the donut clock face">
+  <img src="docs/media/split_clock_date.png" width="400" alt="Clock only: time in the big pane, date in the small one">
+  <img src="docs/media/split_aod_night.png" width="400" alt="Always-on display at night in the split layout">
+  <img src="docs/media/split_mockup.png" width="400" alt="Split layout with flip cards">
+</p>
 
 ### More screenshots
 

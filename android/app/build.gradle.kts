@@ -21,8 +21,8 @@ android {
         applicationId = "app.rewake"
         minSdk = 29
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.0.0"
+        versionCode = 4
+        versionName = "1.0.1"
         ndk { abiFilters += "arm64-v8a" }
     }
     signingConfigs {

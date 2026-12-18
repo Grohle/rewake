@@ -1,5 +1,6 @@
 package app.rewake.ui
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -288,21 +289,7 @@ private fun CreamClock(body: Color, hour: Int, minute: Int, modifier: Modifier) 
         val oy = (size.height - S * 0.96f) / 2f
         translate(ox, oy) {
             val bw = S; val bh = S * 0.96f
-            val rad = S * 0.30f
-            val shell = roundRectPath(0f, 0f, bw, bh, rad)
-            softShadow(shell, S * 0.035f, S * 0.05f, 0.35f)
-            // body: soft-lit plastic
-            drawPath(shell, Brush.radialGradient(listOf(body.lighten(0.22f), body, body.darken(0.16f)), center = Offset(bw * 0.3f, bh * 0.25f), radius = S * 1.05f))
-            grainOver(shell, 0.09f)
-            drawPath(shell, body.darken(0.2f).copy(alpha = 0.6f), style = Stroke(S * 0.004f))
-            // recessed dial
-            val inset = S * 0.11f
-            val dial = roundRectPath(inset, inset, bw - inset, bh - inset, rad * 0.62f)
-            drawPath(dial, Brush.linearGradient(listOf(body.darken(0.05f), body.lighten(0.05f)), start = Offset(inset, inset), end = Offset(bw - inset, bh - inset)))
-            grainOver(dial, 0.06f)
-            innerShadow(dial, S * 0.028f, 0.30f)
-            // lit lip of the recess (bottom-right)
-            clipPath(dial) { translate(-S * 0.01f, -S * 0.01f) { drawPath(dial, Color.White.copy(alpha = 0.25f), style = Stroke(S * 0.012f)) } }
+            drawCreamBody(body, S)
             // hands
             val c = Offset(bw / 2, bh / 2)
             val ha = ((hour % 12) + minute / 60f) * 30f
@@ -322,6 +309,23 @@ private fun CreamClock(body: Color, hour: Int, minute: Int, modifier: Modifier) 
     }
 }
 
+/** The cream clock's soft-lit squircle shell and recessed dial, at the origin, [S] wide. */
+private fun DrawScope.drawCreamBody(body: Color, S: Float) {
+    val bw = S; val bh = S * 0.96f
+    val rad = S * 0.30f
+    val shell = roundRectPath(0f, 0f, bw, bh, rad)
+    softShadow(shell, S * 0.035f, S * 0.05f, 0.35f)
+    drawPath(shell, Brush.radialGradient(listOf(body.lighten(0.22f), body, body.darken(0.16f)), center = Offset(bw * 0.3f, bh * 0.25f), radius = S * 1.05f))
+    grainOver(shell, 0.09f)
+    drawPath(shell, body.darken(0.2f).copy(alpha = 0.6f), style = Stroke(S * 0.004f))
+    val inset = S * 0.11f
+    val dial = roundRectPath(inset, inset, bw - inset, bh - inset, rad * 0.62f)
+    drawPath(dial, Brush.linearGradient(listOf(body.darken(0.05f), body.lighten(0.05f)), start = Offset(inset, inset), end = Offset(bw - inset, bh - inset)))
+    grainOver(dial, 0.06f)
+    innerShadow(dial, S * 0.028f, 0.30f)
+    clipPath(dial) { translate(-S * 0.01f, -S * 0.01f) { drawPath(dial, Color.White.copy(alpha = 0.25f), style = Stroke(S * 0.012f)) } }
+}
+
 // =============================================================================================== donut
 
 @Composable
@@ -333,32 +337,7 @@ private fun DonutClock(body: Color, hour: Int, minute: Int, modifier: Modifier) 
         val S = min(size.width, size.height)
         val c = Offset(size.width / 2, size.height / 2)
         val R = S * 0.47f; val r = R * 0.58f
-        // cast shadow on the wall
-        val outer = circlePath(c, R)
-        softShadow(outer, S * 0.06f, S * 0.04f, 0.45f)
-        // torus: radial shading across the tube + top-left key light
-        val mid = (R + r) / 2f
-        val tube = Brush.radialGradient(
-            (r / R) to body.darken(0.42f),
-            ((r + (R - r) * 0.22f) / R) to body.darken(0.05f),
-            ((r + (R - r) * 0.52f) / R) to body.lighten(0.14f),
-            ((r + (R - r) * 0.80f) / R) to body,
-            1f to body.darken(0.35f),
-            center = c, radius = R,
-        )
-        drawCircle(tube, mid, c, style = Stroke(R - r))
-        drawCircle(Brush.linearGradient(0f to Color.White.copy(alpha = 0.22f), 0.5f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.25f),
-            start = c - Offset(R, R), end = c + Offset(R, R)), mid, c, style = Stroke(R - r))
-        val ring = Path().apply { addOval(Rect(c, R)); addOval(Rect(c, r)); fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd }
-        grainOver(ring, 0.10f)
-        // soft specular spot (top-left of the tube)
-        drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.28f), Color.Transparent), center = c + Offset(-mid * 0.62f, -mid * 0.62f), radius = (R - r) * 0.55f),
-            (R - r) * 0.55f, c + Offset(-mid * 0.62f, -mid * 0.62f))
-        // recessed dial
-        val dial = circlePath(c, r * 0.99f)
-        drawPath(dial, Brush.linearGradient(listOf(dialColor.darken(0.06f), dialColor), start = c - Offset(r, r), end = c + Offset(r, r)))
-        grainOver(dial, 0.05f)
-        innerShadow(dial, S * 0.03f, 0.38f)
+        drawDonutBody(body, dialColor, c, S)
         // numerals 12/3/6/9 and hour dots
         val st = TextStyle(color = ink, fontSize = (S * 0.075f).toSp(), fontWeight = FontWeight.SemiBold, fontFamily = Ios.text)
         for (i in 0 until 12) {
@@ -382,6 +361,135 @@ private fun DonutClock(body: Color, hour: Int, minute: Int, modifier: Modifier) 
         beads(((hour % 12) + minute / 60f) * 30f, r * 0.46f, 3, S * 0.019f)
         beads(minute * 6f, r * 0.70f, 5, S * 0.016f)
         drawCircle(body.darken(0.15f), S * 0.026f, c)
+    }
+}
+
+/** The donut's shaded torus and recessed dial centred at [c] ([S] = diameter box). */
+private fun DrawScope.drawDonutBody(body: Color, dialColor: Color, c: Offset, S: Float) {
+    val R = S * 0.47f; val r = R * 0.58f
+    softShadow(circlePath(c, R), S * 0.06f, S * 0.04f, 0.45f)
+    val mid = (R + r) / 2f
+    val tube = Brush.radialGradient(
+        (r / R) to body.darken(0.42f),
+        ((r + (R - r) * 0.22f) / R) to body.darken(0.05f),
+        ((r + (R - r) * 0.52f) / R) to body.lighten(0.14f),
+        ((r + (R - r) * 0.80f) / R) to body,
+        1f to body.darken(0.35f),
+        center = c, radius = R,
+    )
+    drawCircle(tube, mid, c, style = Stroke(R - r))
+    drawCircle(Brush.linearGradient(0f to Color.White.copy(alpha = 0.22f), 0.5f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.25f),
+        start = c - Offset(R, R), end = c + Offset(R, R)), mid, c, style = Stroke(R - r))
+    val ring = Path().apply { addOval(Rect(c, R)); addOval(Rect(c, r)); fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd }
+    grainOver(ring, 0.10f)
+    drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.28f), Color.Transparent), center = c + Offset(-mid * 0.62f, -mid * 0.62f), radius = (R - r) * 0.55f),
+        (R - r) * 0.55f, c + Offset(-mid * 0.62f, -mid * 0.62f))
+    val dial = circlePath(c, r * 0.99f)
+    drawPath(dial, Brush.linearGradient(listOf(dialColor.darken(0.06f), dialColor), start = c - Offset(r, r), end = c + Offset(r, r)))
+    grainOver(dial, 0.05f)
+    innerShadow(dial, S * 0.03f, 0.38f)
+}
+
+// =============================================================================================== dates
+
+/**
+ * The date in the style of the chosen clock face (split layout, clock-only mode and AOD):
+ * flip cards (weekday · day · month), a small cream clock body or donut with the day in its dial,
+ * or iOS-style text.
+ */
+@Composable
+fun ThemedDate(theme: String, body: Color, date: java.time.LocalDate, modifier: Modifier, animate: Boolean = true, ink: Color = Ios.label) {
+    val loc = app.rewake.I18n.locale
+    val wd = date.format(java.time.format.DateTimeFormatter.ofPattern("EEE", loc)).replace(".", "").uppercase(loc)
+    val mon = date.format(java.time.format.DateTimeFormatter.ofPattern("MMM", loc)).replace(".", "").uppercase(loc)
+    val day = date.dayOfMonth.toString()
+    when (theme) {
+        "flip", "flipnoir", "flipbare" -> FlipDate(theme, body, wd, day, mon, modifier, animate)
+        "cream" -> CreamDate(body, wd, day, mon, modifier)
+        "donut" -> DonutDate(body, wd, day, mon, modifier)
+        else -> BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+            val u = min(maxWidth.value, maxHeight.value * 0.75f)
+            val d = LocalDensity.current
+            androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Txt(date.format(java.time.format.DateTimeFormatter.ofPattern("EEEE", loc)).replaceFirstChar { it.titlecase(loc) },
+                    with(d) { (u * 0.13f).dp.toSp() }, color = Ios.red, weight = FontWeight.SemiBold)
+                Txt(day, with(d) { (u * 0.62f).dp.toSp() }, color = ink, family = Ios.display, weight = FontWeight.Light, tnum = true,
+                    lineHeight = with(d) { (u * 0.66f).dp.toSp() })
+                Txt(date.format(java.time.format.DateTimeFormatter.ofPattern("LLLL", loc)).replaceFirstChar { it.titlecase(loc) },
+                    with(d) { (u * 0.12f).dp.toSp() }, color = ink.copy(alpha = 0.62f), weight = FontWeight.Medium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FlipDate(theme: String, body: Color, wd: String, day: String, mon: String, modifier: Modifier, animate: Boolean) {
+    val bare = theme == "flipbare"
+    val flap = if (bare) FlapColors(body.lighten(0.25f), body.darken(0.07f), if (body.luminance() > 0.4f) Color(0xFF111111) else Color(0xFFF3F0E8))
+        else if (body.luminance() < 0.4f) FlapColors(Color(0xFFF3F0E8), Color(0xFFE2DED4), Color(0xFF121212))
+        else FlapColors(Color(0xFF242424), Color(0xFF0E0E0E), Color(0xFFF1EEE6))
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        // weekday and month cards are short, the day card square-ish; the whole stack is about 2× as tall as wide
+        val cw: Dp = min(maxWidth.value * (if (bare) 0.86f else 0.74f), maxHeight.value * (if (bare) 0.5f else 0.44f)).dp
+        val small = cw * 0.42f; val big = cw * 0.98f; val gap = cw * 0.06f
+        val pad = if (bare) 0.dp else cw * 0.09f
+        Box(contentAlignment = Alignment.Center) {
+            if (!bare) Canvas(Modifier.size(cw + pad * 2, small * 2 + big + gap * 2 + pad * 2)) {
+                val face = roundRectPath(0f, 0f, size.width, size.height, size.width * 0.12f)
+                val dark = body.luminance() < 0.4f
+                drawPath(face, Brush.verticalGradient(if (dark) listOf(body.lighten(0.10f), body, body.darken(0.25f)) else listOf(body.lighten(0.5f), body, body.darken(0.12f))))
+                grainOver(face, if (dark) 0.07f else 0.05f)
+                innerShadow(face, size.width * 0.02f, if (dark) 0.5f else 0.25f)
+            }
+            androidx.compose.foundation.layout.Column(Modifier.padding(pad), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(gap)) {
+                FlipCard(wd, cw, small, animate, flap, Modifier)
+                FlipCard(day, cw, big, animate, flap, Modifier)
+                FlipCard(mon, cw, small, animate, flap, Modifier)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CreamDate(body: Color, wd: String, day: String, mon: String, modifier: Modifier) {
+    val accent = if (body.luminance() > 0.5f) Color(0xFFD23A2C) else Color(0xFFF1E9DA)
+    val ink = if (body.luminance() > 0.5f) Color(0xFF3A332D) else Color(0xFFF1E9DA)
+    val tm = rememberTextMeasurer()
+    Canvas(modifier) {
+        val S = min(size.width * 0.92f, size.height / 0.96f * 0.92f)
+        val ox = (size.width - S) / 2f
+        val oy = (size.height - S * 0.96f) / 2f
+        translate(ox, oy) {
+            drawCreamBody(body, S)
+            val cx = S / 2; val cy = S * 0.48f
+            fun t(s: String, size: Float, color: Color, y: Float, w: FontWeight) {
+                val l = tm.measure(s, TextStyle(color = color, fontSize = size.toSp(), fontWeight = w, fontFamily = Ios.text, letterSpacing = (size * 0.04f).toSp()))
+                drawText(l, topLeft = Offset(cx - l.size.width / 2f, y - l.size.height / 2f))
+            }
+            t(wd, S * 0.075f, ink.copy(alpha = 0.7f), cy - S * 0.21f, FontWeight.Bold)
+            t(day, S * 0.30f, accent, cy + S * 0.01f, FontWeight.SemiBold)
+            t(mon, S * 0.075f, ink.copy(alpha = 0.7f), cy + S * 0.22f, FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun DonutDate(body: Color, wd: String, day: String, mon: String, modifier: Modifier) {
+    val tm = rememberTextMeasurer()
+    val dialColor = if (body.luminance() > 0.7f) Color(0xFF2A2522) else Color(0xFFF4EDE0)
+    val ink = if (body.luminance() > 0.7f) Color(0xFFF4EDE0) else body.darken(0.08f)
+    Canvas(modifier) {
+        val S = min(size.width, size.height) * 0.95f
+        val c = Offset(size.width / 2, size.height / 2)
+        drawDonutBody(body, dialColor, c, S)
+        val r = S * 0.47f * 0.58f
+        fun t(s: String, sz: Float, color: Color, y: Float, w: FontWeight) {
+            val l = tm.measure(s, TextStyle(color = color, fontSize = sz.toSp(), fontWeight = w, fontFamily = Ios.text, letterSpacing = (sz * 0.04f).toSp()))
+            drawText(l, topLeft = Offset(c.x - l.size.width / 2f, y - l.size.height / 2f))
+        }
+        t(wd, r * 0.26f, ink.copy(alpha = 0.75f), c.y - r * 0.52f, FontWeight.Bold)
+        t(day, r * 0.85f, ink, c.y + r * 0.02f, FontWeight.SemiBold)
+        t(mon, r * 0.26f, ink.copy(alpha = 0.75f), c.y + r * 0.55f, FontWeight.Bold)
     }
 }
 

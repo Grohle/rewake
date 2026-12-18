@@ -1,5 +1,7 @@
 package app.rewake
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import android.app.KeyguardManager
 import android.os.Build
 import android.os.Bundle
@@ -61,6 +63,8 @@ import app.rewake.ui.AgendaScreen
 import app.rewake.ui.AlarmEditor
 import app.rewake.ui.AlarmsScreen
 import app.rewake.ui.AssistantPanel
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
@@ -220,6 +224,23 @@ class MainActivity : ComponentActivity() {
         }
         LaunchedEffect(Unit) { snapshotFlow { display.mode.value }.collect { if (it != Mode.ACTIVE) splitPage = null } }
         val dens = androidx.compose.ui.platform.LocalDensity.current
+        // split layout, clock-only mode: 0 = clock + widgets, 1 = time in the big pane and the date in the small one.
+        // Swipe right (either pane) to go to it, left to come back; it is remembered like the full layout's clock page.
+        val splitFocus = remember { Animatable(if (Store.s.settings.lastView == "clock") 1f else 0f) }
+        val splitSwipe = Modifier.pointerInput(Unit) {
+            fun settle() {
+                scope.launch {
+                    val t = if (splitFocus.value > 0.5f) 1f else 0f
+                    splitFocus.animateTo(t, spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow))
+                    val v = if (t == 1f) "clock" else "home"
+                    if (Store.s.settings.lastView != v) Store.updateSettings { it.copy(lastView = v) }
+                }
+            }
+            detectHorizontalDragGestures(onDragEnd = { settle() }, onDragCancel = { settle() }) { change, dx ->
+                change.consume()
+                scope.launch { splitFocus.snapTo((splitFocus.value + dx / (size.width * 0.6f)).coerceIn(0f, 1f)) }
+            }
+        }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) {
         val geo = app.rewake.splitGeo(st.settings, constraints.maxWidth)
         val paneMod = if (split) Modifier.width(with(dens) { geo.leftEnd.toDp() }).fillMaxHeight() else Modifier.fillMaxSize()
@@ -258,10 +279,11 @@ class MainActivity : ComponentActivity() {
             if (split) {
                 // clock pane: the clock alone, or a page opened from the side pane's dock
                 val p = splitPage
-                if (p == null) {
+                if (p == null) Box(Modifier.fillMaxSize().then(splitSwipe)) {
                     StandbyScreen(st, now, go, onVoice = { Voice.start(this@MainActivity) },
                         onAssistant = { Haptics.heavy(); assistantOpen = true }, focus = { 1f })
-                    app.rewake.ui.SplitClockInfo(st, now, Modifier.align(Alignment.BottomCenter).padding(bottom = 54.dp))
+                    app.rewake.ui.SplitClockInfo(st, now, Modifier.align(Alignment.BottomCenter).padding(bottom = 54.dp)
+                        .graphicsLayer { alpha = 1f - splitFocus.value })
                 }
                 else {
                     pageContent(p, true)
@@ -302,7 +324,7 @@ class MainActivity : ComponentActivity() {
 
             // Screen layers: idle / sunrise (above everything except the alarm)
             AnimatedVisibility(mode == Mode.IDLE && st.ringing == null, enter = fadeIn(tween(900)), exit = fadeOut(tween(350))) {
-                IdleScreen(st, now)
+                IdleScreen(st, now, split)
             }
             AnimatedVisibility(mode == Mode.SUNRISE && st.ringing == null, enter = fadeIn(tween(1500)), exit = fadeOut(tween(500))) {
                 SunriseScreen(st, display.sunrise, now)
@@ -326,9 +348,27 @@ class MainActivity : ComponentActivity() {
                 Modifier.offset(x = with(dens) { geo.rightStart.toDp() }).width(with(dens) { (constraints.maxWidth - geo.rightStart).toDp() }).fillMaxHeight(),
                 enter = fadeIn(tween(600)), exit = fadeOut(tween(400))) {
                 val minute = remember(now.value.hour, now.value.minute) { now.value.withSecond(0).withNano(0) }
-                SplitSidePane(st, minute, splitPage, Modifier.fillMaxSize(),
-                    onOpen = { id -> splitPage = if (splitPage == id) null else id },
-                    onVoice = { Voice.start(this@MainActivity) }, onAssistant = { Haptics.heavy(); assistantOpen = true })
+                val dateShown by remember { derivedStateOf { splitFocus.value > 0.5f } }
+                Box(Modifier.fillMaxSize().then(splitSwipe)) {
+                    SplitSidePane(st, minute, splitPage, Modifier.fillMaxSize().graphicsLayer {
+                        val f = splitFocus.value
+                        alpha = (1f - f * 1.6f).coerceIn(0f, 1f); translationX = f * 60.dp.toPx()
+                    },
+                        onOpen = { id -> splitPage = if (splitPage == id) null else id },
+                        onVoice = { Voice.start(this@MainActivity) }, onAssistant = { Haptics.heavy(); assistantOpen = true })
+                    app.rewake.ui.SplitDatePane(st, now, aod = false, Modifier.fillMaxSize().graphicsLayer {
+                        val f = splitFocus.value
+                        alpha = ((f - 0.25f) / 0.75f).coerceIn(0f, 1f); val sc = 0.92f + 0.08f * f; scaleX = sc; scaleY = sc
+                    })
+                    // while the date is shown, the faded widgets underneath must not take taps
+                    if (dateShown) Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } })
+                }
+            }
+            // always-on display: the time in the big pane, the date in the small one
+            AnimatedVisibility(mode == Mode.IDLE && st.settings.aod && st.ringing == null,
+                Modifier.offset(x = with(dens) { geo.rightStart.toDp() }).width(with(dens) { (constraints.maxWidth - geo.rightStart).toDp() }).fillMaxHeight(),
+                enter = fadeIn(tween(900)), exit = fadeOut(tween(350))) {
+                app.rewake.ui.SplitDatePane(st, now, aod = true, Modifier.fillMaxSize())
             }
             if (st.settings.splitGuide) SplitGuide(geo)
         }
@@ -362,12 +402,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        UiState.resumed(true)
         immersive()
         display.start()
         Refresher.start()
     }
 
     override fun onPause() {
+        UiState.resumed(false)
         display.stop()
         super.onPause()
     }

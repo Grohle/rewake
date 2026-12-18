@@ -207,14 +207,17 @@ class AlarmService : Service() {
             this, code, Intent(this, AlarmService::class.java).setAction(action),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val b = Notification.Builder(this, App.CH_ALARM)
+        // While Rewake is on screen it shows its own ringing screen: no system pop-up over it.
+        // Otherwise (app in the background or screen off) the full-screen alarm notification is the safety net.
+        val quiet = UiState.visible && getSystemService(android.os.PowerManager::class.java).isInteractive
+        val b = Notification.Builder(this, if (quiet) App.CH_SERVICE else App.CH_ALARM)
             .setSmallIcon(R.drawable.ic_alarm)
             .setContentTitle(a.label)
             .setContentText(LocalTime.of(a.hour, a.minute).format(DateTimeFormatter.ofPattern("HH:mm")))
             .setCategory(Notification.CATEGORY_ALARM)
             .setOngoing(true)
-            .setFullScreenIntent(full, true)
             .setContentIntent(full)
+        if (!quiet) b.setFullScreenIntent(full, true)
         if (a.snooze) b.addAction(Notification.Action.Builder(null, tr("Snooze", "Posponer"), act(SNOOZE, 11)).build())
         b.addAction(Notification.Action.Builder(null, tr("Stop", "Detener"), act(STOP, 12)).build())
         return b.build()

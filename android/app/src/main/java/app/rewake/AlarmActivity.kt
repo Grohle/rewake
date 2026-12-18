@@ -55,6 +55,9 @@ class AlarmActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() { super.onResume(); UiState.resumed(true) }
+    override fun onPause() { UiState.resumed(false); super.onPause() }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus && Build.VERSION.SDK_INT >= 30) window.insetsController?.let {

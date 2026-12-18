@@ -85,7 +85,7 @@ private val noRipple = MutableInteractionSource()
 
 /** Idle: AOD (dim, moving clock) or black. Consumes touches. */
 @Composable
-fun IdleScreen(st: AppState, now: State<LocalDateTime>) {
+fun IdleScreen(st: AppState, now: State<LocalDateTime>, split: Boolean = false) {
     val s = st.settings
     val themed = s.aod && s.clockAod && s.clockTheme != "ios"
     val bg = Color.Black // the always-on display is always black, whatever the home background
@@ -99,12 +99,13 @@ fun IdleScreen(st: AppState, now: State<LocalDateTime>) {
                 val m = minute.hour * 60 + minute.minute
                 val fx = ((m * 37) % 100) / 100f
                 val fy = ((m * 61) % 100) / 100f
-                val cw = maxWidth * 0.46f; val ch = maxHeight * 0.62f
+                // split layout: the date lives in the small pane, so the face can take more of this one
+                val cw = maxWidth * (if (split) 0.74f else 0.46f); val ch = maxHeight * (if (split) 0.58f else 0.62f)
                 Column(Modifier.offset(x = (maxWidth - cw) * fx, y = (maxHeight - ch) * fy).size(cw, ch), horizontalAlignment = Alignment.CenterHorizontally) {
                     ThemedClock(s.clockTheme, ClockStyle.body(s), minute.hour, minute.minute, s.use24h, Modifier.weight(1f).fillMaxWidth())
                     val next = remember(minute, st.alarms) { AlarmScheduler.nextOverall(st.alarms, ZonedDateTime.now()) }
                     val ink = ClockStyle.ink2(bg)
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 10.dp)) {
+                    if (!split) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 10.dp)) {
                         Txt(Fmt.shortDate(minute.toLocalDate()), 22.sp, color = ink, weight = FontWeight.Medium)
                         if (next != null) {
                             Spacer(Modifier.size(16.dp)); AlarmIcon(ink, 20.dp); Spacer(Modifier.size(6.dp))
@@ -129,7 +130,7 @@ fun IdleScreen(st: AppState, now: State<LocalDateTime>) {
                 Txt(Fmt.time(minute.hour, minute.minute, s.use24h), 150.sp, color = color, family = Ios.display,
                     weight = FontWeight.Light, tnum = true, letter = (-3).sp, lineHeight = 156.sp)
                 val next = remember(minute, st.alarms) { AlarmScheduler.nextOverall(st.alarms, ZonedDateTime.now()) }
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp)) {
+                if (!split) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp)) {
                     Txt(Fmt.shortDate(minute.toLocalDate()),
                         24.sp, color = color, weight = FontWeight.Medium)
                     if (next != null) {
@@ -148,7 +149,7 @@ fun IdleScreen(st: AppState, now: State<LocalDateTime>) {
 fun Modifier.nightRed(): Modifier = graphicsLayer {
     renderEffect = android.graphics.RenderEffect.createColorFilterEffect(
         android.graphics.ColorMatrixColorFilter(floatArrayOf(
-            0.45f, 0.45f, 0.15f, 0f, 0f,
+            0.26f, 0.26f, 0.08f, 0f, 0f,
             0f, 0f, 0f, 0f, 0f,
             0f, 0f, 0f, 0f, 0f,
             0f, 0f, 0f, 1f, 0f,
