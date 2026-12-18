@@ -1,25 +1,23 @@
 <p align="center">
-  <img src="docs/media/hero.png" width="760" alt="Rewake on a Lenovo Tab K10: flip clock, calendar, reminders and weather">
+  <img src="docs/media/readme/hero.jpg" width="880" alt="Rewake: the word in orange behind a wooden Donut case holding a Lenovo Tab K10 in the split layout, with the Donut clock face, calendar, reminders and weather">
 </p>
-
-<h1 align="center">Rewake</h1>
 
 <p align="center">
   <b>Turn an old Android tablet into a beautiful, private smart alarm clock: iOS-style, no Google, no telemetry, with an offline voice assistant and remote control over Tailscale.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Grohle/rewake/releases/latest"><img src="https://img.shields.io/github/v/release/Grohle/rewake?color=FF9F0A&label=release" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-333333" alt="MIT licence"></a>
-  <img src="https://img.shields.io/badge/Android-10%2B%20%C2%B7%20arm64-555555" alt="Android 10+, arm64">
-  <img src="https://img.shields.io/badge/tested%20on-Lenovo%20Tab%20K10-000000" alt="Tested on Lenovo Tab K10">
-  <img src="https://img.shields.io/badge/voice-100%25%20offline-30D158" alt="Offline voice">
-  <img src="https://img.shields.io/badge/languages-English%20%C2%B7%20Espa%C3%B1ol-555555" alt="English and Spanish">
-  <img src="https://img.shields.io/badge/built%20with-AI%20agents-BF5AF2" alt="Built with AI agents">
+  <a href="https://github.com/Grohle/rewake/releases/latest"><img src="https://img.shields.io/github/v/release/Grohle/rewake?color=FF5F0F&label=release" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-231912" alt="MIT licence"></a>
+  <img src="https://img.shields.io/badge/Android-10%2B%20%C2%B7%20arm64-B98A5E" alt="Android 10+, arm64">
+  <img src="https://img.shields.io/badge/tested%20on-Lenovo%20Tab%20K10-231912" alt="Tested on Lenovo Tab K10">
+  <img src="https://img.shields.io/badge/voice-100%25%20offline-B98A5E" alt="Offline voice">
+  <img src="https://img.shields.io/badge/languages-English%20%C2%B7%20Espa%C3%B1ol-76685B" alt="English and Spanish">
+  <img src="https://img.shields.io/badge/built%20with-AI%20agents-76685B" alt="Built with AI agents">
 </p>
 
 <p align="center">
-  <a href="https://buymeacoffee.com/grohle"><img src="docs/media/donate.svg" height="52" alt="Buy me a coffee"></a>
+  <a href="https://buymeacoffee.com/grohle"><img src="docs/media/readme/donate.svg" height="52" alt="Buy me a coffee"></a>
 </p>
 
 ---
@@ -58,10 +56,10 @@ manage it from your phone or any computer in the world through your own Tailscal
 > Lenovo Tab K10 running Rewake.
 
 <p align="center">
-  <img src="docs/media/01_home.png" width="400" alt="Home screen">
-  <img src="docs/media/09_assistant.png" width="400" alt="Voice assistant with cards">
-  <img src="docs/media/04_calendar.png" width="400" alt="Calendar">
-  <img src="docs/media/13_aod.png" width="400" alt="Always-on display">
+  <img src="docs/media/readme/f_01_home.jpg" width="400" alt="Home screen">
+  <img src="docs/media/readme/f_09_assistant.jpg" width="400" alt="Voice assistant with cards">
+  <img src="docs/media/readme/f_04_calendar.jpg" width="400" alt="Calendar">
+  <img src="docs/media/readme/f_13_aod.jpg" width="400" alt="Always-on display">
 </p>
 
 ## Contents
@@ -114,8 +112,8 @@ they are sharp at any size and cost nothing:
   another day), duplicate it or delete it.
 
 <p align="center">
-  <img src="docs/media/03_alarms.png" width="400" alt="Alarms">
-  <img src="docs/media/11_context_menu.png" width="400" alt="Long-press menu">
+  <img src="docs/media/readme/f_03_alarms.jpg" width="400" alt="Alarms">
+  <img src="docs/media/readme/f_11_context_menu.jpg" width="400" alt="Long-press menu">
 </p>
 
 ### Calendar, reminders, timers and weather
@@ -129,8 +127,8 @@ they are sharp at any size and cost nothing:
 - **Weather** for several cities from Open-Meteo (no key, no account), hourly and 7-day.
 
 <p align="center">
-  <img src="docs/media/06_reminders.png" width="400" alt="Agenda and reminders">
-  <img src="docs/media/07_weather.png" width="400" alt="Weather">
+  <img src="docs/media/readme/f_06_reminders.jpg" width="400" alt="Agenda and reminders">
+  <img src="docs/media/readme/f_07_weather.jpg" width="400" alt="Weather">
 </p>
 
 ### Display and battery
@@ -142,11 +140,16 @@ they are sharp at any size and cost nothing:
 - **Charge limit** (full system on supported tablets): 50, 60, 70, 80, 90 % or full. The tablet
   stays plugged in forever and runs from the charger without wearing the battery.
 
-### Split layout for the Donut split case
+### Made for the Donut
 
-Made for the **Donut split case**, a 3D-printed case for the Tab K10 whose front frame has a vertical bar
-at 2/3 of the screen (centred at pixel 1280, 7 mm wide). Turn it on in **Settings → Home screen →
-Layout → Split**.
+<p align="center">
+  <img src="docs/media/readme/donut_frontal.jpg" width="820" alt="The Donut case from the front: a wooden bar divides the screen into the clock and the widgets">
+</p>
+
+Rewake has one layout drawn for a particular object: **Donut**, a wood-PLA bedside case for the Tab K10,
+printed in one piece, with butane-orange feet. A 7 mm bar in its frame crosses the screen at two thirds of
+its width (pixels 1250 to 1310), and Rewake draws each side right up to the wood. Turn it on in
+**Settings → Home screen → Layout → Split**.
 
 - **Clock pane (2/3)**: the time in your clock face, the date and the next alarm. The ringing screen,
   the sunrise light, reminder cards and the assistant appear only here.
@@ -159,19 +162,31 @@ Layout → Split**.
 - **Calibration**: bar position (±80 px) and width, with an on-screen guide (red = must be under the bar).
 
 <p align="center">
-  <img src="docs/media/split_donut.png" width="400" alt="Split layout with the donut clock face">
-  <img src="docs/media/split_clock_date.png" width="400" alt="Clock only: time in the big pane, date in the small one">
-  <img src="docs/media/split_aod_night.png" width="400" alt="Always-on display at night in the split layout">
-  <img src="docs/media/split_mockup.png" width="400" alt="Split layout with flip cards">
+  <img src="docs/media/readme/donut_noche.jpg" width="820" alt="The Donut at night: only the time and the date glow red, everything else is dark">
+</p>
+
+<p align="center">
+  <img src="docs/media/readme/f_split_donut.jpg" width="400" alt="Split layout with the donut clock face">
+  <img src="docs/media/readme/f_split_clock_date.jpg" width="400" alt="Clock only: time in the big pane, date in the small one">
+  <img src="docs/media/readme/f_split_aod_night.jpg" width="400" alt="Always-on display at night in the split layout">
+  <img src="docs/media/readme/f_split_mockup.jpg" width="400" alt="Split layout with flip cards">
+</p>
+
+<p align="center">
+  <img src="docs/media/readme/donut_despiece.jpg" width="820" alt="The Donut taken apart: the tablet slides out of the open side, the three buttons above, the four ball feet below">
+</p>
+
+<p align="center">
+  The case, more renders and an interactive simulator of this layout: <a href="https://bertomiranda.net/donut/"><b>bertomiranda.net/donut</b></a>
 </p>
 
 ### More screenshots
 
 <p align="center">
-  <img src="docs/media/02_clock.png" width="400" alt="Clock only">
-  <img src="docs/media/05_timers.png" width="400" alt="Timers and stopwatch">
-  <img src="docs/media/08_settings.png" width="260" alt="Settings: battery, clock style, home screen">
-  <img src="docs/media/15_split_aod.png" width="400" alt="Split layout at rest: always-on display in the clock pane only">
+  <img src="docs/media/readme/f_02_clock.jpg" width="400" alt="Clock only">
+  <img src="docs/media/readme/f_05_timers.jpg" width="400" alt="Timers and stopwatch">
+  <img src="docs/media/readme/f_08_settings.jpg" width="260" alt="Settings: battery, clock style, home screen">
+  <img src="docs/media/readme/f_15_split_aod.jpg" width="400" alt="Split layout at rest: always-on display in the clock pane only">
 </p>
 
 ## Two ways to install
@@ -318,8 +333,8 @@ want), plus **live cards** you can act on. Running timers count down inside the 
 toggle, reminders a check circle, events a calendar tile, and everything has **Undo**.
 
 <p align="center">
-  <img src="docs/media/10_confirm.png" width="400" alt="Confirmation with an alarm card">
-  <img src="docs/media/12_ringing.png" width="400" alt="Ringing screen">
+  <img src="docs/media/readme/f_10_confirm.jpg" width="400" alt="Confirmation with an alarm card">
+  <img src="docs/media/readme/f_12_ringing.jpg" width="400" alt="Ringing screen">
 </p>
 
 Things you can say (Spanish or English, mixed in one sentence too):
@@ -448,7 +463,7 @@ Rewake is free and will stay free. If you enjoy it and want to support the time 
 you can buy me a coffee:
 
 <p>
-  <a href="https://buymeacoffee.com/grohle"><img src="docs/media/donate.svg" height="52" alt="Buy me a coffee"></a>
+  <a href="https://buymeacoffee.com/grohle"><img src="docs/media/readme/donate.svg" height="52" alt="Buy me a coffee"></a>
 </p>
 
 Donations are voluntary and do not buy features or support. Bug reports, photos of your build, ideas

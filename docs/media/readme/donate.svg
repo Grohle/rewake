@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="64" viewBox="0 0 300 64" role="img" aria-label="Buy me a coffee: support Rewake">
+  <rect x="0.5" y="0.5" width="299" height="63" rx="32" fill="#231912" stroke="#3B2C21"/>
+  <circle cx="32" cy="32" r="21" fill="#FF5F0F"/>
+  <g fill="none" stroke="#231912" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 29h16v6a8 7.5 0 0 1-16 0z"/>
+    <path d="M40 31h2.3a3.3 3.3 0 0 1 0 6.6h-2.5"/>
+    <path d="M28.5 24.5v-3M32 24.5v-3M35.5 24.5v-3" stroke-width="1.9"/>
+  </g>
+  <g font-family="Georgia, 'Times New Roman', serif">
+    <text x="66" y="30" font-size="19" font-weight="700" fill="#EFE5D6">Buy me a coffee</text>
+  </g>
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="66" y="47" font-size="12.5" fill="#BDAE9F">Support Rewake</text>
+  </g>
+</svg>
