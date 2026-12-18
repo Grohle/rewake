@@ -22,6 +22,7 @@ object Store {
             if (ctx != null) return
             ctx = c.applicationContext
             load()
+            ChatHistory.init(c.applicationContext)
             I18n.apply(_state.value.settings.language)
             RootConf.write(c.applicationContext)
         }
@@ -149,7 +150,15 @@ object Store {
     }
 
     // ---- Chat
-    fun addChat(m: ChatMsg) = update(false) { it.copy(chat = (it.chat + m).takeLast(60)) }
+    /** A user message after a long pause starts a new conversation; the previous one goes to the history. */
+    fun addChat(m: ChatMsg) {
+        val last = s.chat.lastOrNull()
+        if (m.role == "user" && last != null && m.ts - last.ts > ChatHistory.PAUSE_MS) ChatHistory.archive(s.chat)
+        update(false) { st ->
+            val base = if (m.role == "user" && last != null && m.ts - last.ts > ChatHistory.PAUSE_MS) emptyList() else st.chat
+            st.copy(chat = (base + m).takeLast(60))
+        }
+    }
     /** Updates one card (by id) in whatever message holds it. */
     fun updateCard(id: Long, fn: (Card) -> Card) = update(false) { st ->
         st.copy(chat = st.chat.map { m -> if (m.cards.none { it.id == id }) m else m.copy(cards = m.cards.map { if (it.id == id) fn(it) else it }) })
@@ -160,7 +169,11 @@ object Store {
     fun reorderAlarms(ids: List<Long>) = update(false) { st -> st.copy(alarms = st.alarms.map { a -> ids.indexOf(a.id).let { i -> if (i >= 0) a.copy(pos = i + 1) else a } }) }
     fun reorderTasks(ids: List<Long>) = update(false) { st -> st.copy(tasks = st.tasks.map { t -> ids.indexOf(t.id).let { i -> if (i >= 0) t.copy(pos = i + 1) else t } }) }
 
-    fun clearChat() = update(false) { it.copy(chat = emptyList()) }
+    /** "New conversation": the current one is kept in the history (not deleted) and the chat starts empty. */
+    fun clearChat() {
+        ChatHistory.archive(s.chat)
+        update(false) { it.copy(chat = emptyList()) }
+    }
 
     // ---- Settings
     fun updateSettings(fn: (Settings) -> Settings) {
@@ -170,6 +183,7 @@ object Store {
         if (old.locations != new.locations) Refresher.kickWeather()
         if (old.ics != new.ics) Refresher.kickCal()
         if (old.todoistToken != new.todoistToken) Refresher.kickTodoist()
+        if (old.chatKeepDays != new.chatKeepDays) ChatHistory.purge()
         ctx?.let { c ->
             if (old.port != new.port) RemoteServer.start(c, new.port)
             if (old.preAlarmMin != new.preAlarmMin) AlarmScheduler.rescheduleAll(c)

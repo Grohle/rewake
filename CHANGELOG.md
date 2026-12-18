@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.2 (2026-12-19)
+
+- **Assistant history.** Past conversations are kept and can be read again: in the assistant, tap
+  **History** for the list, grouped by day, and open one to read it (or delete it). **New** starts a
+  new conversation and keeps the current one in the history; a message after 30 minutes of silence
+  starts a new one too. They are deleted after **15 or 30 days** (Settings → Voice & AI → Keep
+  conversations). Stored on the tablet only, in their own file.
+- **Settings in the split layout.** The clock pane is too narrow for two columns, so Settings now
+  uses one there: controls are no longer cut and the rows with a wide control (language, spoken
+  replies, confirmation…) no longer leave empty gaps. A settings row whose control does not fit next
+  to its title now puts it underneath, in any width.
+
 ## 1.0.1 (2026-12-18)
 
 Split layout for the **Donut split case**:

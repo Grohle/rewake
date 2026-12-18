@@ -71,6 +71,8 @@ import app.rewake.AppState
 import app.rewake.Assistant
 import app.rewake.Banner
 import app.rewake.ChatMsg
+import app.rewake.ChatArchive
+import app.rewake.ChatHistory
 import app.rewake.Fmt
 import app.rewake.Night
 import app.rewake.Store
@@ -230,7 +232,11 @@ fun AnimatedVisibilityScope.AssistantPanel(st: AppState, onClose: () -> Unit) {
     var recording by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     val list = rememberLazyListState()
-    LaunchedEffect(st.chat.size, st.thinking) { if (st.chat.isNotEmpty()) list.animateScrollToItem(st.chat.size) }
+    var hist by remember { mutableStateOf(false) }          // showing the history
+    var openId by remember { mutableStateOf<Long?>(null) }  // a past conversation open (read-only)
+    val past by ChatHistory.list.collectAsState()
+    LaunchedEffect(hist) { if (hist) ChatHistory.purge() }
+    LaunchedEffect(st.chat.size, st.thinking) { if (st.chat.isNotEmpty() && !hist) list.animateScrollToItem(st.chat.size) }
     val provider = when (st.settings.aiProvider) { "openai" -> "OpenAI-compatible · ${st.settings.aiModel}"; "bridge" -> tr("Gemini CLI bridge", "Puente Gemini CLI"); else -> "Gemini · ${st.settings.aiModel}" }
 
     val voice by app.rewake.Voice.state.collectAsState()
@@ -261,14 +267,32 @@ fun AnimatedVisibilityScope.AssistantPanel(st: AppState, onClose: () -> Unit) {
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp, top = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.07f)), contentAlignment = Alignment.Center) { Waveform(Ios.label2, 18.dp) }
                 Spacer(Modifier.size(12.dp))
+                val opened = past.find { it.id == openId }
                 Column(Modifier.weight(1f)) {
-                    Txt(tr("Assistant", "Asistente"), 22.sp, weight = FontWeight.Bold)
-                    Txt(provider, 13.sp, color = Ios.label2, maxLines = 1)
+                    Txt(when { opened != null -> opened.title; hist -> tr("History", "Historial"); else -> tr("Assistant", "Asistente") }, 22.sp, weight = FontWeight.Bold, maxLines = 1)
+                    Txt(when {
+                        opened != null -> pastWhen(opened)
+                        hist -> tr("Deleted after ${st.settings.chatKeepDays} days · change it in Settings", "Se borran a los ${st.settings.chatKeepDays} días · cámbialo en Ajustes")
+                        else -> provider
+                    }, 13.sp, color = Ios.label2, maxLines = 1)
                 }
-                Txt(tr("Clear", "Borrar"), 16.sp, color = Ios.orange, modifier = Modifier.tap { Store.clearChat() }.padding(10.dp))
+                when {
+                    opened != null -> {
+                        Txt(tr("Delete", "Borrar"), 16.sp, color = Ios.red, modifier = Modifier.tap { ChatHistory.delete(opened.id); openId = null }.padding(10.dp))
+                        Txt(tr("‹ History", "‹ Historial"), 16.sp, color = Ios.orange, modifier = Modifier.tap { openId = null }.padding(10.dp))
+                    }
+                    hist -> Txt(tr("‹ Chat", "‹ Chat"), 16.sp, color = Ios.orange, modifier = Modifier.tap { hist = false }.padding(10.dp))
+                    else -> {
+                        Txt(tr("History", "Historial"), 16.sp, color = Ios.orange, modifier = Modifier.tap { hist = true }.padding(10.dp))
+                        if (st.chat.isNotEmpty()) Txt(tr("New", "Nueva"), 16.sp, color = Ios.orange, modifier = Modifier.tap { Store.clearChat() }.padding(10.dp))
+                    }
+                }
                 Txt(tr("Close", "Cerrar"), 16.sp, color = Ios.orange, weight = FontWeight.SemiBold, modifier = Modifier.tap(onClick = onClose).padding(10.dp))
             }
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp),
+            val opened = past.find { it.id == openId }
+            if (opened != null) PastConversation(opened, st, Modifier.weight(1f).fillMaxWidth())
+            else if (hist) PastList(past, Modifier.weight(1f).fillMaxWidth()) { openId = it }
+            else LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (st.chat.isEmpty()) item {
                     Column(Modifier.fillMaxWidth().padding(top = 30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -290,7 +314,7 @@ fun AnimatedVisibilityScope.AssistantPanel(st: AppState, onClose: () -> Unit) {
                 if (busy) item { Thinking() }
             }
             if (error.isNotBlank()) Txt(error, 13.sp, color = Ios.red, modifier = Modifier.padding(horizontal = 24.dp))
-            Row(Modifier.fillMaxWidth().padding(14.dp).clip(RoundedCornerShape(26.dp)).background(Ios.card2).padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            if (!hist && opened == null) Row(Modifier.fillMaxWidth().padding(14.dp).clip(RoundedCornerShape(26.dp)).background(Ios.card2).padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 val micOn = recording || voice.phase == app.rewake.Voice.Phase.LISTENING
                 if (micOn) {
@@ -331,6 +355,62 @@ private fun Bubble(m: ChatMsg) {
             Modifier.widthIn(max = 560.dp).clip(RoundedCornerShape(20.dp))
                 .background(if (user) Ios.orange else Ios.card2).padding(horizontal = 16.dp, vertical = 11.dp),
         ) { Txt(m.text, 17.sp, color = if (user) Color.Black else Ios.label, lineHeight = 24.sp) }
+    }
+}
+
+private fun pastWhen(a: ChatArchive): String {
+    val z = java.time.ZoneId.systemDefault()
+    val d = java.time.Instant.ofEpochMilli(a.start).atZone(z)
+    return Fmt.dayLabel(d.toLocalDate()) + " · " + "%02d:%02d".format(d.hour, d.minute) + " · " +
+        a.msgs.size + tr(" messages", " mensajes")
+}
+
+/** Past conversations, newest first, grouped by day. */
+@Composable
+private fun PastList(past: List<ChatArchive>, modifier: Modifier, onOpen: (Long) -> Unit) {
+    if (past.isEmpty()) {
+        Box(modifier.padding(30.dp), contentAlignment = Alignment.TopCenter) {
+            Txt(tr("No past conversations yet. Tap New in the chat to keep the current one here.",
+                "Aún no hay conversaciones anteriores. Pulsa Nueva en el chat para guardar aquí la actual."), 17.sp, color = Ios.label2)
+        }
+        return
+    }
+    val z = java.time.ZoneId.systemDefault()
+    val groups = past.groupBy { java.time.Instant.ofEpochMilli(it.start).atZone(z).toLocalDate() }
+    LazyColumn(modifier, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp, vertical = 8.dp)) {
+        groups.forEach { (day, convs) ->
+            item(key = "d$day") { Txt(Fmt.dayLabel(day), 15.sp, color = Ios.label2, weight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp, top = 14.dp, bottom = 6.dp)) }
+            items(convs, key = { it.id }) { a ->
+                val t = java.time.Instant.ofEpochMilli(a.start).atZone(z)
+                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(14.dp)).background(Ios.card2)
+                    .tap { onOpen(a.id) }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Txt(a.title, 17.sp, maxLines = 1)
+                        Txt("%02d:%02d".format(t.hour, t.minute) + " · " + a.msgs.size + tr(" messages", " mensajes"), 13.sp, color = Ios.label2)
+                    }
+                    Txt("›", 22.sp, color = Ios.label3)
+                }
+            }
+        }
+    }
+}
+
+/** A past conversation, read-only: the bubbles and, under each answer, what it did (cards as plain lines). */
+@Composable
+private fun PastConversation(a: ChatArchive, st: AppState, modifier: Modifier) {
+    LazyColumn(modifier, contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(a.msgs, key = { it.ts.toString() + it.role }) { m ->
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Bubble(m)
+                m.cards.forEach { c ->
+                    // cards are live views (the weather card shows today's forecast, the others have controls that act on
+                    // today's alarms and timers), so the history lists what they did as text; the weather is already in the reply
+                    if (c.kind != "weather") listOf(c.title, c.sub).filter { it.isNotBlank() }.joinToString(" — ").takeIf { it.isNotBlank() }?.let {
+                        Txt("· $it", 14.sp, color = Ios.label2, modifier = Modifier.padding(start = 14.dp))
+                    }
+                }
+            }
+        }
     }
 }
 

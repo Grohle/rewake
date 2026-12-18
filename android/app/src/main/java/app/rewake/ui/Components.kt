@@ -49,6 +49,8 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -215,19 +217,40 @@ fun GroupRow(
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Column {
-        Row(
-            Modifier
+        // Title on the left, control on the right. When the control does not leave the title at least ~40 % of the row
+        // (narrow panes such as the split layout's clock pane), the control drops below the title instead of squeezing
+        // the title to zero width (which left tall empty gaps).
+        Layout(
+            content = {
+                Column {
+                    Txt(title, 17.sp, color = titleColor)
+                    if (!subtitle.isNullOrEmpty()) Txt(subtitle, 13.sp, color = Ios.label2, maxLines = 2)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, content = trailing)
+            },
+            modifier = Modifier
                 .fillMaxWidth()
                 .then(if (onClick != null) Modifier.tap(onClick = onClick) else Modifier)
                 .heightIn(min = 54.dp)
                 .padding(horizontal = 18.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Txt(title, 17.sp, color = titleColor)
-                if (!subtitle.isNullOrEmpty()) Txt(subtitle, 13.sp, color = Ios.label2, maxLines = 2)
+        ) { ms, c ->
+            val w = c.maxWidth
+            val gap = 12.dp.roundToPx()
+            val tm = ms[0]; val rm = ms[1]
+            val rNat = rm.maxIntrinsicWidth(Constraints.Infinity).coerceAtMost(w)
+            val tNeed = minOf(tm.maxIntrinsicWidth(Constraints.Infinity), (w * 0.42f).toInt())
+            if (rNat == 0 || w - rNat - gap >= tNeed) {
+                val rp = rm.measure(Constraints(maxWidth = (w - tNeed - gap).coerceAtLeast(0)))
+                val tp = tm.measure(Constraints(maxWidth = (w - rp.width - if (rp.width > 0) gap else 0).coerceAtLeast(0)))
+                val h = maxOf(tp.height, rp.height, c.minHeight)
+                layout(w, h) { tp.place(0, (h - tp.height) / 2); rp.place(w - rp.width, (h - rp.height) / 2) }
+            } else {
+                val tp = tm.measure(Constraints(maxWidth = w))
+                val rp = rm.measure(Constraints(maxWidth = w))
+                val g = 8.dp.roundToPx()
+                val h = maxOf(tp.height + g + rp.height, c.minHeight)
+                layout(w, h) { tp.place(0, 0); rp.place(w - rp.width, tp.height + g) }
             }
-            trailing()
         }
         if (divider) Box(Modifier.padding(start = 18.dp).fillMaxWidth().height(0.6.dp).background(Ios.sep))
     }

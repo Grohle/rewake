@@ -232,6 +232,8 @@ data class Settings(
     val ttsVoice: String = "",
     /** Ask before acting: "auto" = when the local LLM guessed or it deletes things, "always", "never". */
     val confirm: String = "auto",
+    /** Past assistant conversations are kept this many days (15 or 30), then deleted. */
+    val chatKeepDays: Int = 30,
     /** Keep listening for a follow-up after a spoken reply (Gemini Live style). */
     val followUp: Boolean = true,
     // Todoist sync
@@ -256,7 +258,7 @@ data class Settings(
         .put("todoistPush", todoistPush)
         .put("haptics", haptics).put("remindVolume", remindVolume).put("remindRamp", remindRamp)
         .put("voiceModel", voiceModel).put("llmModel", llmModel).put("llmIdleMin", llmIdleMin).put("llmThreads", llmThreads)
-        .put("speak", speak).put("voiceVolume", voiceVolume).put("whisper", whisper).put("voiceLang", voiceLang).put("ttsVoice", ttsVoice).put("confirm", confirm).put("followUp", followUp)
+        .put("speak", speak).put("voiceVolume", voiceVolume).put("whisper", whisper).put("voiceLang", voiceLang).put("ttsVoice", ttsVoice).put("confirm", confirm).put("chatKeepDays", chatKeepDays).put("followUp", followUp)
         .apply {
             if (secrets) put("token", token).put("aiKey", aiKey).put("todoistToken", todoistToken)
             else put("hasToken", token.isNotBlank()).put("hasAiKey", aiKey.isNotBlank()).put("hasTodoist", todoistToken.isNotBlank())
@@ -336,6 +338,7 @@ data class Settings(
                 whisper = o.optBoolean("whisper", b.whisper),
                 voiceLang = o.optString("voiceLang", b.voiceLang).takeIf { it in listOf("auto", "es", "en") } ?: b.voiceLang,
                 confirm = o.optString("confirm", b.confirm).takeIf { it in listOf("auto", "always", "never") } ?: b.confirm,
+                chatKeepDays = o.optInt("chatKeepDays", b.chatKeepDays).takeIf { it == 15 || it == 30 } ?: b.chatKeepDays,
                 followUp = o.optBoolean("followUp", b.followUp),
             )
         }
@@ -435,6 +438,16 @@ data class ChatMsg(
             o.optJSONArray("cards")?.let { a -> (0 until a.length()).map { Card.from(a.getJSONObject(it)) } } ?: emptyList(),
             o.optString("via", "text"), o.optString("ask"),
             o.optJSONArray("chips")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList())
+    }
+}
+
+/** A finished assistant conversation, kept in chats.json until it is older than Settings.chatKeepDays. */
+data class ChatArchive(val id: Long, val start: Long, val end: Long, val title: String, val msgs: List<ChatMsg>) {
+    fun toJson(): JSONObject = JSONObject().put("id", id).put("start", start).put("end", end).put("title", title)
+        .put("msgs", JSONArray().apply { msgs.forEach { put(it.toJson()) } })
+    companion object {
+        fun from(o: JSONObject) = ChatArchive(o.optLong("id"), o.optLong("start"), o.optLong("end"), o.optString("title"),
+            o.optJSONArray("msgs")?.let { a -> (0 until a.length()).map { ChatMsg.from(a.getJSONObject(it)) } } ?: emptyList())
     }
 }
 

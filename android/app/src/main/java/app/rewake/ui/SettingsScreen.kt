@@ -70,7 +70,9 @@ import java.time.ZonedDateTime
 @Composable
 fun SettingsScreen(st: AppState) {
     BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
-        val land = maxWidth > maxHeight
+        // Two columns only when there is real room (full screen). The split layout's clock pane (~820 dp) gets one
+        // column, or every row is squeezed to ~390 dp and controls get cut.
+        val land = maxWidth >= 1000.dp
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 40.dp, vertical = 30.dp)) {
             LargeTitle(tr("Settings", "Ajustes"))
             if (land) Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
@@ -542,6 +544,10 @@ private fun VoiceAiGroup(st: AppState) {
         GroupRow(tr("Ask before acting", "Pedir confirmación"), tr("Auto: when the local model guessed or something is deleted", "Auto: si el modelo local ha deducido algo o se va a borrar algo")) {
             Segmented(listOf("auto" to "Auto", "always" to tr("Always", "Siempre"), "never" to tr("Never", "Nunca")), s.confirm,
                 { v -> Store.updateSettings { it.copy(confirm = v) } }, Modifier.widthIn(max = 330.dp))
+        }
+        GroupRow(tr("Keep conversations", "Guardar conversaciones"), tr("Past chats are in the assistant → History, then deleted", "Las anteriores están en el asistente → Historial; después se borran")) {
+            Segmented(listOf("15" to tr("15 days", "15 días"), "30" to tr("30 days", "30 días")), s.chatKeepDays.toString(),
+                { v -> Store.updateSettings { it.copy(chatKeepDays = v.toInt()) } }, Modifier.widthIn(max = 220.dp))
         }
         GroupRow(tr("Listen for the answer", "Escuchar la respuesta"), tr("After a spoken question, the mic re-opens by itself", "Tras una pregunta hablada, el micro se vuelve a abrir solo")) {
             IosToggle(s.followUp) { v -> Store.updateSettings { it.copy(followUp = v) } }
