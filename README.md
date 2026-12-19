@@ -208,10 +208,10 @@ You need a computer with [`adb`](https://developer.android.com/tools/releases/pl
 and USB debugging enabled on the tablet (Settings → About → tap "Build number" 7 times →
 Developer options → USB debugging).
 
-1. Download `rewake-1.0.2.apk` from the [latest release](https://github.com/Grohle/rewake/releases/latest).
+1. Download `rewake-1.0.3.apk` from the [latest release](https://github.com/Grohle/rewake/releases/latest).
 2. Connect the tablet and run, from this repository:
    ```bash
-   ./scripts/05-install-app.sh path/to/rewake-1.0.2.apk
+   ./scripts/05-install-app.sh path/to/rewake-1.0.3.apk
    ```
    This installs the app, grants the permissions (microphone, notifications, display over other
    apps), whitelists it from battery optimisation, makes it the **home app** and compiles it ahead of
