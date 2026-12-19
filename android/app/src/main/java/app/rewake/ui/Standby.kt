@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -248,8 +249,11 @@ fun WeatherWidget(st: AppState, modifier: Modifier) {
                     LocationIcon(Ios.label, 13.dp)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Txt(Fmt.deg(w.temp), if (compact) 54.sp else 68.sp, family = Ios.display, weight = FontWeight.Light, modifier = Modifier.weight(1f))
-                    Column(horizontalAlignment = Alignment.End) {
+                    // the temperature keeps its width (it used to wrap the ° onto a second line in narrow widgets);
+                    // the condition column on the right gives way instead
+                    Txt(Fmt.deg(w.temp), if (compact) 54.sp else 68.sp, family = Ios.display, weight = FontWeight.Light, maxLines = 1)
+                    Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
+                    Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.End) {
                         WeatherIcon(w.code, w.isDay, 30.dp)
                         Spacer(Modifier.height(4.dp))
                         Txt(Wmo.text(w.code), 16.sp, weight = FontWeight.Medium, maxLines = 1)

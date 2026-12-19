@@ -5,7 +5,17 @@ import app.rewake.Fmt
 import app.rewake.TailscaleInfo
 import android.content.Intent
 import android.provider.Settings as AndroidSettings
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.widthIn
@@ -67,22 +77,128 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
+/** A section of Settings: its row on the list (iOS-style icon) and its page. */
+private data class Sec(val id: String, val en: String, val es: String, val icon: String, val color: Color)
+
+private val SECTIONS = listOf(
+    listOf(
+        Sec("battery", "Battery", "Batería", "battery", Color(0xFF34C759)),
+        Sec("display", "Display & brightness", "Pantalla y brillo", "sun", Color(0xFF0A84FF)),
+        Sec("clock", "Clock style", "Estilo del reloj", "clock", Color(0xFFFF9F0A)),
+        Sec("home", "Home screen", "Pantalla de inicio", "grid", Color(0xFF5E5CE6)),
+    ),
+    listOf(
+        Sec("alarms", "Alarms", "Alarmas", "alarm", Color(0xFFFF453A)),
+        Sec("calendar", "Calendar & reminders", "Calendario y recordatorios", "cal", Color(0xFFFF6A3D)),
+        Sec("weather", "Weather", "Tiempo", "cloud", Color(0xFF32ADE6)),
+    ),
+    listOf(
+        Sec("voice", "Voice & assistant", "Voz y asistente", "wave", Color(0xFFBF5AF2)),
+        Sec("remote", "Remote control", "Control remoto", "remote", Color(0xFF30B0C7)),
+        Sec("general", "General", "General", "gear", Color(0xFF8E8E93)),
+    ),
+)
+
+private fun secTitle(id: String) = SECTIONS.flatten().find { it.id == id }?.let { tr(it.en, it.es) } ?: tr("Settings", "Ajustes")
+
+/**
+ * iOS-style Settings: a list of sections, each opening its own page. With room (full screen) the list stays on the
+ * left and the open section on the right, like Settings on an iPad; in a narrow pane (the split layout's clock pane)
+ * the list and the page take turns, with "‹ Settings" (or the back gesture) to go back.
+ */
 @Composable
 fun SettingsScreen(st: AppState) {
+    var sec by rememberSaveable { mutableStateOf<String?>(null) }
     BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
-        // Two columns only when there is real room (full screen). The split layout's clock pane (~820 dp) gets one
-        // column, or every row is squeezed to ~390 dp and controls get cut.
-        val land = maxWidth >= 1000.dp
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 40.dp, vertical = 30.dp)) {
-            LargeTitle(tr("Settings", "Ajustes"))
-            if (land) Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                Column(Modifier.weight(1f)) { LeftGroups(st) }
-                Column(Modifier.weight(1f)) { RightGroups(st) }
-            } else {
-                LeftGroups(st)
-                RightGroups(st)
+        if (maxWidth >= 1000.dp) {
+            val cur = sec ?: "battery"
+            Row(Modifier.fillMaxSize()) {
+                Column(Modifier.width(380.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(start = 32.dp, end = 16.dp, top = 30.dp, bottom = 40.dp)) {
+                    LargeTitle(tr("Settings", "Ajustes"))
+                    SectionList(st, cur) { sec = it }
+                }
+                Box(Modifier.width(0.6.dp).fillMaxHeight().background(Ios.sep))
+                SectionPage(cur, st, Modifier.weight(1f), back = null)
             }
-            Spacer(Modifier.height(60.dp))
+        } else {
+            BackHandler(enabled = sec != null) { sec = null }
+            AnimatedContent(sec, transitionSpec = {
+                if (targetState != null) (slideInHorizontally { it } + fadeIn()) togetherWith (slideOutHorizontally { -it / 4 } + fadeOut())
+                else (slideInHorizontally { -it / 4 } + fadeIn()) togetherWith (slideOutHorizontally { it } + fadeOut())
+            }, label = "settings") { id ->
+                if (id == null) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 40.dp, vertical = 30.dp)) {
+                    LargeTitle(tr("Settings", "Ajustes"))
+                    SectionList(st, null) { sec = it }
+                    Spacer(Modifier.height(80.dp))
+                } else SectionPage(id, st, Modifier.fillMaxSize(), back = { sec = null })
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionList(st: AppState, selected: String?, onOpen: (String) -> Unit) {
+    SECTIONS.forEachIndexed { gi, g ->
+        Spacer(Modifier.height(if (gi == 0) 10.dp else 24.dp))
+        Group {
+            g.forEachIndexed { i, sc ->
+                val on = sc.id == selected
+                Row(Modifier.fillMaxWidth().background(if (on) Ios.orange else Color.Transparent)
+                    .tap { app.rewake.Haptics.click(); onOpen(sc.id) }.heightIn(min = 54.dp).padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    SettingsIcon(sc.icon, sc.color, 30.dp)
+                    Spacer(Modifier.width(14.dp))
+                    Txt(tr(sc.en, sc.es), 17.sp, color = if (on) Color.Black else Ios.label, modifier = Modifier.weight(1f), maxLines = 1)
+                    val v = secValue(sc.id, st)
+                    if (v.isNotBlank()) Txt(v, 16.sp, color = if (on) Color.Black.copy(alpha = 0.6f) else Ios.label2, maxLines = 1,
+                        modifier = Modifier.widthIn(max = 170.dp).padding(start = 8.dp))
+                    Spacer(Modifier.width(8.dp))
+                    ChevronIcon(if (on) Color.Black.copy(alpha = 0.45f) else Ios.label3, 14.dp)
+                }
+                if (i < g.lastIndex) Box(Modifier.padding(start = 58.dp).fillMaxWidth().height(0.6.dp).background(Ios.sep))
+            }
+        }
+    }
+}
+
+/** What a section is set to, shown on the right of its row (like iOS: "On", "Wi-Fi name"…). */
+@Composable
+private fun secValue(id: String, st: AppState): String {
+    val s = st.settings
+    return when (id) {
+        "battery" -> if (s.chargeLimit >= 100) tr("Full charge", "Carga completa") else tr("Limit ${s.chargeLimit} %", "Límite ${s.chargeLimit} %")
+        "display" -> if (s.brightAuto) tr("Automatic", "Automático") else DisplayController.pct(s.brightManual)
+        "clock" -> ClockStyle.themes.find { it.id == s.clockTheme }?.let { tr(it.en, it.es) }.orEmpty()
+        "home" -> if (s.layout == "split") tr("Split", "Dividida") else tr("Full", "Completa")
+        "alarms" -> st.alarms.count { it.enabled }.let { tr("$it on", if (it == 1) "1 activa" else "$it activas") }
+        "calendar" -> listOfNotNull(if (s.ics.isNotBlank()) "ICS" else null, if (s.todoistToken.isNotBlank()) "Todoist" else null).joinToString(" · ")
+        "weather" -> s.primary.name
+        "voice" -> tr("Offline", "Sin conexión")
+        "remote" -> "Tailscale"
+        else -> when (s.language) { "en" -> "English"; "es" -> "Español"; else -> tr("Automatic", "Automático") }
+    }
+}
+
+@Composable
+private fun SectionPage(id: String, st: AppState, modifier: Modifier, back: (() -> Unit)?) {
+    key(id) {
+        Column(modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = if (back != null) 40.dp else 36.dp, vertical = 30.dp)) {
+            if (back != null) Txt("‹ " + tr("Settings", "Ajustes"), 17.sp, color = Ios.orange, weight = FontWeight.Medium,
+                modifier = Modifier.tap(onClick = back).padding(vertical = 6.dp))
+            LargeTitle(secTitle(id))
+            when (id) {
+                "battery" -> BatteryGroup(st.settings.chargeLimit)
+                "display" -> SecDisplay(st)
+                "clock" -> ClockStyleGroup(st)
+                "home" -> { HomeLayoutGroup(st); PagesGroup(st) }
+                "alarms" -> SecAlarms(st)
+                "calendar" -> SecCalendars(st)
+                "weather" -> SecWeather(st)
+                "voice" -> SecVoice(st)
+                "remote" -> SecRemote(st)
+                else -> SecGeneral(st)
+            }
+            Spacer(Modifier.height(90.dp))
         }
     }
 }
@@ -101,18 +217,11 @@ private fun SliderRow(title: String, value: Float, label: String, tint: androidx
 }
 
 @Composable
-private fun ColumnScope.LeftGroups(st: AppState) {
+private fun ColumnScope.SecDisplay(st: AppState) {
     val s = st.settings
-    val ctx = LocalContext.current
-
-    BatteryGroup(st.settings.chargeLimit)
-
-    ClockStyleGroup(st)
-    HomeLayoutGroup(st)
-    PagesGroup(st)
 
     // ---------------- Display
-    SectionHeader(tr("Display & brightness", "Pantalla y brillo"))
+    Spacer(Modifier.height(14.dp))
     Group {
         GroupRow(tr("Auto brightness", "Brillo automático"), tr("Light sensor, with gradual ramp", "Sensor de luz, con subida gradual")) {
             IosToggle(s.brightAuto) { v -> Store.updateSettings { it.copy(brightAuto = v) } }
@@ -153,8 +262,13 @@ private fun ColumnScope.LeftGroups(st: AppState) {
         GroupRow(tr("Red clock (AOD)", "Hora en rojo (AOD)"), divider = false) { IosToggle(s.nightRed) { v -> Store.updateSettings { it.copy(nightRed = v) } } }
     }
 
-    // ---------------- Alarms
-    SectionHeader(tr("Alarms", "Alarmas"))
+}
+
+@Composable
+private fun ColumnScope.SecAlarms(st: AppState) {
+    val s = st.settings
+    val ctx = LocalContext.current
+    SectionHeader(tr("Snooze, sunrise and sound", "Posponer, amanecer y sonido"))
     Group {
         GroupRow(tr("Default snooze", "Posponer por defecto")) { Stepper(s.snoozeMin, { v -> Store.updateSettings { it.copy(snoozeMin = v) } }, 1..60, " min") }
         GroupRow(tr("Sunrise light before", "Luz de amanecer antes"), tr("The screen turns on and brightens slowly", "La pantalla se enciende y sube poco a poco")) {
@@ -179,7 +293,7 @@ private fun ColumnScope.LeftGroups(st: AppState) {
 }
 
 @Composable
-private fun ColumnScope.RightGroups(st: AppState) {
+private fun ColumnScope.SecWeather(st: AppState) {
     val s = st.settings
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -221,7 +335,11 @@ private fun ColumnScope.RightGroups(st: AppState) {
         }
     }
 
-    // ---------------- Time zone
+}
+
+@Composable
+private fun ColumnScope.TimeZoneGroup(st: AppState) {
+    val s = st.settings
     var tzOpen by remember { mutableStateOf(false) }
     var tzQ by remember { mutableStateOf("") }
     SectionHeader(tr("Time zone", "Zona horaria"))
@@ -254,7 +372,11 @@ private fun ColumnScope.RightGroups(st: AppState) {
         Txt(tr("Applied by the system service within a few seconds.", "La aplica el servicio del sistema en unos segundos."), 13.sp, color = Ios.label2, modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp))
     }
 
-    // ---------------- Assistant
+}
+
+@Composable
+private fun ColumnScope.SecVoice(st: AppState) {
+    val s = st.settings
     var key by remember(s.aiKey) { mutableStateOf(s.aiKey) }
     var model by remember(s.aiModel) { mutableStateOf(s.aiModel) }
     var base by remember(s.aiBase) { mutableStateOf(s.aiBase) }
@@ -297,7 +419,11 @@ private fun ColumnScope.RightGroups(st: AppState) {
         }
     }
 
-    // ---------------- Calendars
+}
+
+@Composable
+private fun ColumnScope.SecCalendars(st: AppState) {
+    val s = st.settings
     var ics by remember(s.ics) { mutableStateOf(s.ics) }
     SectionHeader(tr("Calendars (ICS / CalDAV)", "Calendarios (ICS / CalDAV)"))
     Group {
@@ -347,7 +473,12 @@ private fun ColumnScope.RightGroups(st: AppState) {
         }
     }
 
-    // ---------------- Remote
+}
+
+@Composable
+private fun ColumnScope.SecRemote(st: AppState) {
+    val s = st.settings
+    val ctx = LocalContext.current
     var token by remember(s.token) { mutableStateOf(s.token) }
     PhoneAccess(st)
 
@@ -370,6 +501,12 @@ private fun ColumnScope.RightGroups(st: AppState) {
         }
     }
 
+}
+
+@Composable
+private fun ColumnScope.SecGeneral(st: AppState) {
+    val s = st.settings
+    val ctx = LocalContext.current
     SectionHeader(tr("System", "Sistema"))
     Group {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp)) {
@@ -387,6 +524,7 @@ private fun ColumnScope.RightGroups(st: AppState) {
         }
         GroupRow(tr("Version", "Versión"), tr("Rewake ${BuildConfig.VERSION_NAME} · no telemetry · weather by Open-Meteo", "Rewake ${BuildConfig.VERSION_NAME} · sin telemetría · tiempo de Open-Meteo"), divider = false)
     }
+    TimeZoneGroup(st)
     LaunchedEffect(Unit) { sep() }
 }
 
@@ -397,7 +535,7 @@ private fun BatteryGroup(chargeLimit: Int) {
     val bat by produceState(Battery.info(ctx), chargeLimit) {
         while (true) { value = Battery.info(ctx); delay(15_000) }
     }
-    SectionHeader(tr("Battery · always plugged in", "Batería · siempre enchufada"))
+    SectionHeader(tr("Always plugged in", "Siempre enchufada"))
     Group {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -571,7 +709,7 @@ private fun ClockStyleGroup(st: AppState) {
     val s = st.settings
     val body = ClockStyle.body(s)
     val bg = ClockStyle.bg(s)
-    SectionHeader(tr("Clock style", "Estilo del reloj"))
+    Spacer(Modifier.height(14.dp))
     Group {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ClockStyle.themes.forEach { t ->
@@ -653,7 +791,7 @@ private fun HomeLayoutGroup(st: AppState) {
     val rows = app.rewake.HomeWidget.parse(s.homeWidgets)
     fun save(r: List<List<String>>) = Store.updateSettings { it.copy(homeWidgets = app.rewake.HomeWidget.format(r).ifBlank { "weather" }) }
     var adding by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(-1) }
-    SectionHeader(tr("Home screen", "Pantalla de inicio"))
+    Spacer(Modifier.height(14.dp))
     Group {
         GroupRow(tr("Layout", "Diseño"), tr("Split: for a case with a bar at 2/3 of the screen (clock | widgets)",
             "Dividido: para una carcasa con una barra a 2/3 de la pantalla (reloj | widgets)")) {

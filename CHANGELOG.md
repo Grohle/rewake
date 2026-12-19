@@ -2,6 +2,11 @@
 
 ## 1.0.2 (2026-12-19)
 
+- **Settings, by sections (iOS style).** Settings opens on a list of sections with coloured icons and
+  what each one is set to: Battery, Display & brightness, Clock style, Home screen · Alarms, Calendar &
+  reminders, Weather · Voice & assistant, Remote control, General. Tap one to open it. In the full
+  layout the list stays on the left and the section on the right, like Settings on an iPad; in the
+  split layout's clock pane they take turns, with "‹ Settings" or the back gesture.
 - **Assistant history.** Past conversations are kept and can be read again: in the assistant, tap
   **History** for the list, grouped by day, and open one to read it (or delete it). **New** starts a
   new conversation and keeps the current one in the history; a message after 30 minutes of silence
@@ -11,6 +16,7 @@
   uses one there: controls are no longer cut and the rows with a wide control (language, spoken
   replies, confirmation…) no longer leave empty gaps. A settings row whose control does not fit next
   to its title now puts it underneath, in any width.
+- **Weather widget**: the temperature no longer wraps its "°" onto a second line in narrow widgets.
 
 ## 1.0.1 (2026-12-18)
 
