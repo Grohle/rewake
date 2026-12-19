@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.0.3 (2026-12-19)
+
+- **Rewake Remote 1.1: all your clocks.** The phone app now opens on a list of clocks. Each card shows
+  the clock's own face (theme and colours) with its time, the next alarm, weather, battery and how
+  many alarms are on, refreshed live; a ringing clock gets *Snooze* and *Stop* on its card. Tap one to
+  open its panel; *‹ Clocks* goes back. Clocks on the home network appear by themselves, with their
+  Tailscale address so they keep working away from home; others are added with **+** by name or
+  `100.x` address. Long-press to edit the address or token, reorder or remove. Clocks from 1.0 are
+  kept.
+- **New web panel**, in the style of the clock's Settings: a home page with the clock's time and
+  weather, then Alarms, Reminders, Agenda, Timers and Assistant, and the ten Settings sections with
+  their icons and values (Battery, Display & brightness, Clock style, Home screen, Alarm options,
+  Calendar & reminders, Weather, Voice & assistant, Remote control, General). Each opens its own page,
+  with the back gesture working. Everything that can be set on the clock can now be set from the
+  phone: clock face and colours, split layout and its calibration, widget layout, pages, offline
+  voice and models, conversation history, timers and stopwatch. Uses the clock's Inter font. On a
+  wide screen the list stays on the left.
+- **Clock name** (Settings → General → Name), shown in the remote app's list.
+- API: `GET /api/info` (who the clock is and, with the token, a short status), `GET /api/chats`,
+  `POST /api/chat/delete`. The clock announces itself on the local network as `_rewake._tcp`.
+
 ## 1.0.2 (2026-12-19)
 
 - **Settings, by sections (iOS style).** Settings opens on a list of sections with coloured icons and

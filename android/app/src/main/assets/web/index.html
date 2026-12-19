@@ -11,440 +11,640 @@
 <link rel="icon" href="/icon.svg">
 <title>Rewake</title>
 <style>
+@font-face{font-family:Inter;font-weight:400;src:url(/f/inter-400.ttf)}
+@font-face{font-family:Inter;font-weight:500;src:url(/f/inter-500.ttf)}
+@font-face{font-family:Inter;font-weight:600;src:url(/f/inter-600.ttf)}
+@font-face{font-family:Inter;font-weight:700;src:url(/f/inter-700.ttf)}
+@font-face{font-family:InterDisplay;font-weight:300;src:url(/f/display-300.ttf)}
+@font-face{font-family:InterDisplay;font-weight:200;src:url(/f/display-200.ttf)}
 :root{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--card3:#3a3a3c;--sep:#38383a;--l:#fff;--l2:rgba(235,235,245,.6);--l3:rgba(235,235,245,.3);
---or:#ff9f0a;--gr:#30d158;--bl:#0a84ff;--rd:#ff453a;--r:14px}
+--or:#ff9f0a;--gr:#30d158;--bl:#0a84ff;--rd:#ff453a;--pu:#bf5af2;--r:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--l);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif}
-body{padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 40px)}
-.wrap{max-width:760px;margin:0 auto}
-h1{font-size:34px;font-weight:700;margin:18px 0 4px}
-.sub{color:var(--l2);font-size:15px;margin-bottom:12px}
-.hdr{display:flex;align-items:flex-end;gap:12px;margin-top:18px}
-.hdr .clock{font-size:56px;font-weight:600;letter-spacing:-1px;font-variant-numeric:tabular-nums}
-.hdr .wx{margin-left:auto;text-align:right;color:var(--l2);font-size:15px}
-.hdr .wx b{color:var(--l);font-size:28px;font-weight:300;display:block}
-.seg{display:flex;background:var(--card);border-radius:10px;padding:2px;margin:16px 0 6px;position:sticky;top:6px;z-index:5;overflow-x:auto}
-.seg button{flex:1;background:none;border:0;color:var(--l);font:600 14px/1 inherit;padding:9px 6px;border-radius:8px;white-space:nowrap}
-.seg button.on{background:var(--card3)}
-.sh{color:var(--l2);font-size:13px;text-transform:uppercase;letter-spacing:.3px;margin:24px 16px 7px}
-.grp{background:var(--card);border-radius:var(--r);overflow:hidden}
-.row{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:50px;position:relative}
-.row+.row:before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
-.row .main{flex:1;min-width:0}
-.row .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .s{color:var(--l2);font-size:14px}
-.big{font-size:48px;font-weight:300;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.05}
-.off .big,.off .t{color:var(--l2)}
-.link{color:var(--or);background:none;border:0;font:inherit;padding:0;cursor:pointer;text-decoration:none}
-.btn{background:var(--card2);color:var(--l);border:0;border-radius:999px;padding:10px 18px;font:600 16px inherit;cursor:pointer}
+html,body{margin:0;background:var(--bg);color:var(--l);font:17px/1.3 Inter,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;height:100%}
+button{font:inherit;color:inherit}
+.app{display:flex;height:100vh;height:100dvh}
+.side,.pane{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.side{width:100%}
+.pane{flex:1;display:none;min-width:0}
+.app.inpage .side{display:none}.app.inpage .pane{display:block}
+.pad{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 60px)}
+@media (min-width:900px){
+  .side{width:380px;flex:none;display:block!important;border-right:.5px solid var(--sep)}
+  .pane{display:block!important}.side .pad{padding-left:22px;padding-right:16px}
+  .pane .pad{padding-left:34px;padding-right:34px}.wideHide{display:none!important}
+}
+.enter{animation:in .28s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{transform:translateX(30%);opacity:.0}to{transform:none;opacity:1}}
+.enterBack{animation:inb .25s cubic-bezier(.2,.8,.2,1)}@keyframes inb{from{transform:translateX(-12%);opacity:.0}to{transform:none;opacity:1}}
+.nav{display:flex;align-items:center;min-height:44px;gap:10px}
+.back{color:var(--or);background:none;border:0;padding:8px 0;font-weight:500;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
+.nav .sp{flex:1}
+h1{font-size:34px;font-weight:700;margin:4px 0 6px;letter-spacing:-.4px}
+.sub{color:var(--l2);font-size:15px;margin:0 0 6px}
+.hero{display:flex;align-items:flex-end;gap:12px;margin:6px 0 4px}
+.hero .clock{font:200 72px/1 InterDisplay,Inter,system-ui;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.hero .wx{margin-left:auto;text-align:right;color:var(--l2);font-size:14px;padding-bottom:6px}
+.hero .wx b{color:var(--l);font:300 30px/1.1 InterDisplay,Inter;display:block}
+.sh{color:var(--l2);font-size:13px;text-transform:uppercase;letter-spacing:.3px;margin:26px 18px 7px}
+.foot{color:var(--l3);font-size:13px;margin:8px 18px 0;line-height:1.4}
+.grp{background:var(--card);border-radius:var(--r);overflow:hidden;margin-top:14px}
+.sh+.grp{margin-top:0}
+.row{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:52px;position:relative}
+.row+.row:before,.row+.col:before,.col+.row:before,.col+.col:before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
+.grp.ic .row+.row:before{left:60px}
+.col{display:block;padding:12px 16px;position:relative}
+.col .rt{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.row .main,.col .main{flex:1;min-width:0}
+.row .t{overflow:hidden;text-overflow:ellipsis}
+.s{color:var(--l2);font-size:14px}
+.v{color:var(--l2);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+[data-go],[data-act]{cursor:pointer}
+.row[data-go]:active,.row[data-act]:active{background:var(--card2)}
+.row.sel{background:var(--or)}.row.sel .t{color:#000}.row.sel .v{color:rgba(0,0,0,.6)}.row.sel .chev{border-color:rgba(0,0,0,.45)}
+.chev{width:8px;height:8px;border-right:2px solid var(--l3);border-top:2px solid var(--l3);transform:rotate(45deg);flex:none;margin-right:3px}
+.ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.ico svg{width:19px;height:19px}
+.link{color:var(--or);background:none;border:0;padding:0;cursor:pointer;text-decoration:none;font-weight:500}
+.red{color:var(--rd)!important}
+.btn{background:var(--card2);color:var(--l);border:0;border-radius:999px;padding:9px 16px;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
 .btn.or{background:var(--or);color:#000}
+.big{font:300 46px/1.05 InterDisplay,Inter;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.off .big,.off .t{color:var(--l2)}
 .tg{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:99px;background:#39393d;position:relative;transition:.2s;flex:none;margin:0;cursor:pointer}
 .tg:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:.2s}
 .tg:checked{background:var(--gr)}.tg:checked:after{left:22px}
 input[type=text],input[type=time],input[type=date],input[type=password],input[type=number],input[type=search],textarea,select{background:transparent;border:0;color:var(--l);font:inherit;outline:none;text-align:right;min-width:0}
-textarea{width:100%;text-align:left;min-height:80px;resize:vertical;font-size:14px}
+input.full{text-align:left;flex:1}
+textarea{width:100%;text-align:left;min-height:90px;resize:vertical;font-size:14px;background:var(--card2);border-radius:10px;padding:10px}
 input::placeholder,textarea::placeholder{color:var(--l3)}
-input[type=time]{font-size:20px;color-scheme:dark}input[type=date]{color-scheme:dark}
+input[type=time],input[type=date]{color-scheme:dark}
+#aTime::-webkit-calendar-picker-indicator{display:none}
 select{color:var(--l2);appearance:none;-webkit-appearance:none;max-width:60%}
-input[type=range]{width:100%;accent-color:var(--or)}
-.days{display:flex;gap:8px;flex-wrap:wrap}
-.days button{width:40px;height:40px;border-radius:50%;border:0;background:var(--card3);color:var(--l);font:600 15px inherit}
-.days button.on{background:var(--or);color:#000}
-.pills{display:flex;background:var(--card3);border-radius:10px;padding:2px;width:100%}
-.pills button{flex:1;border:0;background:none;color:var(--l);font:500 14px inherit;padding:8px 2px;border-radius:8px}
+input[type=range]{width:100%;accent-color:var(--or);margin:0}
+.pills{display:flex;background:#2c2c2e;border-radius:9px;padding:2px;flex:1;max-width:380px;margin-left:auto}
+.col .pills{max-width:none}
+.pills button{flex:1;border:0;background:none;font-weight:500;font-size:14px;padding:7px 4px;border-radius:7px;cursor:pointer;white-space:nowrap}
 .pills button.on{background:#636366;font-weight:600}
+.stepper{display:flex;align-items:center;background:var(--card2);border-radius:9px;flex:none}
+.stepper button{border:0;background:none;width:40px;height:34px;font-size:20px;cursor:pointer}
+.stepper span{min-width:62px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{width:38px;height:38px;border-radius:50%;border:0;background:var(--card3);font-weight:600;font-size:15px;cursor:pointer}
+.days button.on{background:var(--or);color:#000}
 .chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--l3);flex:none;cursor:pointer;display:grid;place-items:center}
 .chk.on{background:var(--or);border-color:var(--or)}.chk.on:after{content:"✓";color:#000;font-weight:700;font-size:14px}
 .done .t{color:var(--l3);text-decoration:line-through}
 .bar{width:4px;align-self:stretch;border-radius:2px;background:var(--bl)}.bar.loc{background:var(--or)}
-.ring{background:linear-gradient(#ff9f0a,#ff6a00);color:#000;border-radius:var(--r);padding:16px;margin-top:16px;display:none;flex-wrap:wrap;align-items:center;gap:10px}
-.ring.on{display:flex}.ring b{flex:1 1 100%;font-size:19px}
-.ring .btn{background:rgba(0,0,0,.22);color:#000}
+.alert{background:linear-gradient(135deg,#ff9f0a,#ff6a00);color:#000;border-radius:var(--r);padding:16px;margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.alert b{flex:1 1 100%;font-size:19px;font-weight:700}
+.alert .btn{background:rgba(0,0,0,.2);color:#000}.alert .btn.k{background:#000;color:var(--or)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .modal.on{display:flex}
-.sheet{background:var(--card);width:100%;max-width:760px;border-radius:14px 14px 0 0;padding:6px 16px 30px;max-height:92vh;overflow:auto}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:14px 14px 0 0;padding:6px 16px calc(env(safe-area-inset-bottom) + 28px);max-height:92vh;overflow:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (min-width:900px){.modal{align-items:center}.sheet{border-radius:14px}}
 .sheet .top{display:flex;align-items:center;padding:12px 0}.sheet .top b{flex:1;text-align:center}
 .sheet .grp{background:var(--card2)}
+.sheet .grp .row+.row:before{background:#48484a}
 .muted{color:var(--l3);text-align:center;padding:22px}
-.hide{display:none}
-.chat{display:flex;flex-direction:column;gap:10px;padding:14px;min-height:300px;max-height:58vh;overflow:auto}
+.chat{display:flex;flex-direction:column;gap:10px;padding:14px;min-height:260px}
 .msg{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;line-height:1.35}
 .msg.u{align-self:flex-end;background:var(--or);color:#000}.msg.a{align-self:flex-start;background:var(--card2)}
+.msg .cd{display:block;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.07);font-size:14px}
+.msg .cd small{display:block;color:var(--l2)}
+.when{align-self:center;color:var(--l3);font-size:12px}
 .sugs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px}
-.sugs button{background:var(--card2);border:0;color:var(--bl);border-radius:14px;padding:8px 12px;font:inherit;font-size:15px}
+.sugs button{background:var(--card2);border:0;color:var(--or);border-radius:14px;padding:8px 12px;font-size:15px;cursor:pointer}
 .dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--l2);margin:0 2px;animation:b 1s infinite alternate}
 .dots span:nth-child(2){animation-delay:.3s}.dots span:nth-child(3){animation-delay:.6s}@keyframes b{to{opacity:.2}}
+.tiles{display:flex;gap:12px;overflow-x:auto;padding:14px}
+.tile{flex:none;text-align:center;cursor:pointer;font-size:13px;color:var(--l2);font-weight:500}
+.tile.on{color:var(--or)}
+.face{width:132px;height:92px;border-radius:15px;display:grid;place-items:center;border:.8px solid rgba(255,255,255,.12);margin-bottom:6px;overflow:hidden}
+.tile.on .face{border:2.5px solid var(--or)}
+.sw{display:flex;gap:11px;overflow-x:auto;padding:2px}
+.sw button{width:38px;height:38px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.18);cursor:pointer}
+.sw button.on{border:3px solid var(--or)}
+.lay{width:118px;height:84px;border-radius:13px;background:#000;border:.8px solid rgba(255,255,255,.12);padding:7px;display:flex;flex-direction:column;gap:4px;flex:none;cursor:pointer}
+.lay.on{border:2.5px solid var(--or)}
+.lay div{flex:1;display:flex;gap:4px}.lay i{flex:1;border-radius:5px;font-style:normal;font-size:11px;font-weight:600;display:grid;place-items:center;color:#fff}
+.tmr{font:200 40px/1 InterDisplay,Inter;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--card2);border:0;border-radius:99px;padding:8px 14px;font-weight:600;font-size:15px;cursor:pointer}
 .batt{font-size:30px;font-weight:700}
+.hide{display:none!important}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="hdr">
-    <div><div class="sub" id="date"></div><div class="clock" id="clock">--:--</div></div>
-    <div class="wx" id="wx"></div>
-  </div>
-  <div class="ring" id="remCard"><b id="remTxt"></b>
-    <button class="btn" onclick="post('task/later',{minutes:10})">Later (10 min)</button><button class="btn" onclick="post('task/done',{})">Done</button><button class="btn" onclick="post('banner/dismiss')">Close</button></div>
-  <div class="ring" id="ring"><b id="ringTxt">Ringing</b>
-    <span id="snzBtns"></span><button class="btn" onclick="post('stop')">Stop</button></div>
-
-  <div class="seg" id="seg">
-    <button data-t="alarms" class="on">Alarms</button><button data-t="tasks">Reminders</button>
-    <button data-t="agenda">Agenda</button><button data-t="ai">Assistant</button><button data-t="settings">Settings</button>
-  </div>
-
-  <section id="t-alarms">
-    <div class="hdr" style="margin-top:6px"><h1 style="flex:1">Alarms</h1><button class="link" style="font-size:32px" onclick="editAlarm()">＋</button></div>
-    <div class="sub" id="nextTxt"></div>
-    <div class="grp" id="alarms"></div>
-  </section>
-
-  <section id="t-tasks" class="hide">
-    <h1>Reminders</h1><div class="sub"><span>Tap a reminder to edit it</span> · <button class="link" onclick="post('task/clear')">Clear completed</button> <span id="todoSt" class="s"></span></div>
-    <div class="grp" id="tasks"></div>
-    <div class="sh">New reminder</div>
-    <div class="grp">
-      <div class="row"><input type="text" id="newTask" placeholder="What should I remind you?" style="text-align:left;flex:1" onkeydown="if(event.key==='Enter')addTask()"></div>
-      <div class="row"><span class="main">Date</span><input type="date" id="newTaskDue"></div>
-      <div class="row"><span class="main">Time <span class="s">(alert on the clock)</span></span><input type="time" id="newTaskTime"></div>
-      <div class="row"><span class="main">Sound</span><input type="checkbox" class="tg" id="newTaskSound" checked></div>
-      <div class="row"><span class="main">Repeat until done</span><select id="newTaskRepeat"></select></div>
-      <div class="row"><button class="link" onclick="addTask()">Add</button><span class="main"></span><button class="btn or" onclick="sendNow()">Send now</button></div>
-    </div>
-  </section>
-
-  <section id="t-agenda" class="hide">
-    <h1>Agenda</h1><div class="sub">Next 7 days (calendars + local events)</div>
-    <div class="grp" id="agenda"></div>
-    <div class="sh">Local events</div>
-    <div class="grp" id="events"></div>
-    <div class="sh">New event</div>
-    <div class="grp">
-      <div class="row"><span class="main">Title</span><input type="text" id="evTitle" placeholder="Meeting"></div>
-      <div class="row"><span class="main">Date</span><input type="date" id="evDate"></div>
-      <div class="row"><span class="main">Start <span class="s">(empty = all day)</span></span><input type="time" id="evStart"></div>
-      <div class="row"><span class="main">End</span><input type="time" id="evEnd"></div>
-      <div class="row"><span class="main">Location</span><input type="text" id="evLoc" placeholder="optional"></div>
-      <div class="row"><button class="link" onclick="addEvent()">Add event</button></div>
-    </div>
-  </section>
-
-  <section id="t-ai" class="hide">
-    <div class="hdr" style="margin-top:6px"><h1 style="flex:1">Assistant</h1><button class="link" onclick="post('assistant/clear')">Clear</button></div>
-    <div class="sub" id="aiInfo"></div>
-    <div class="grp"><div class="chat" id="chat"></div>
-      <div class="row"><input type="text" id="aiIn" placeholder="Plan my day tomorrow…" style="text-align:left;flex:1" onkeydown="if(event.key==='Enter')ask()"><button class="btn or" onclick="ask()">Send</button></div>
-    </div>
-  </section>
-
-  <section id="t-settings" class="hide">
-    <h1>Settings</h1>
-    <div class="sh">Battery (always plugged in)</div>
-    <div class="grp">
-      <div class="row"><span class="batt" id="batLvl">–</span><span class="main s" id="batSt"></span></div>
-      <div class="row" style="display:block"><div style="margin-bottom:8px">Charge limit</div><div class="pills" id="chgPills"></div></div>
-    </div>
-
-    <div class="sh">Weather locations</div>
-    <div class="grp" id="locs"></div>
-    <div class="grp" style="margin-top:10px">
-      <div class="row"><input type="search" id="cityQ" placeholder="Add city…" style="text-align:left;flex:1" onkeydown="if(event.key==='Enter')geo()"><button class="link" onclick="geo()">Search</button></div>
-      <div id="geoRes"></div>
-    </div>
-
-    <div class="sh">Time zone</div>
-    <div class="grp">
-      <div class="row"><span class="main">Current</span><span class="s" id="tzCur"></span></div>
-      <div class="row"><input type="search" id="tzQ" placeholder="Search zone (London, New York…)" style="text-align:left;flex:1" oninput="tzSearch()"></div>
-      <div id="tzRes"></div>
-    </div>
-
-    <div class="sh">Display &amp; brightness</div>
-    <div class="grp">
-      <div class="row"><span class="main">Auto brightness (light sensor)</span><input type="checkbox" class="tg" data-s="brightAuto"></div>
-      <div class="row"><span class="main">Auto adjustment</span><input type="range" min="-1" max="1" step="0.05" data-s="brightOffset" style="width:45%"></div>
-      <div class="row"><span class="main">Manual brightness</span><input type="range" min="0" max="1" step="0.01" data-s="brightManual" style="width:45%"></div>
-      <div class="row"><span class="main">Max brightness at night</span><input type="range" min="0" max="0.3" step="0.005" data-s="nightCap" style="width:45%"></div>
-      <div class="row"><span class="main">Always-on display (AOD)</span><input type="checkbox" class="tg" data-s="aod"></div>
-      <div class="row"><span class="main"><span>Idle brightness</span> <span class="s" id="idlePct"></span></span><input type="range" min="0" max="0.05" step="0.001" data-s="idleLevel" style="width:45%"></div>
-      <div class="row"><span class="main">Idle after (s)</span><input type="number" min="5" max="600" data-s="idleSec" style="width:80px"></div>
-      <div class="row"><span class="main">Double-tap when screen is off</span><input type="checkbox" class="tg" data-s="dt2w"></div>
-      <div class="row"><span class="main">24-hour time</span><input type="checkbox" class="tg" data-s="use24h"></div>
-      <div class="row"><span class="main">Night mode from</span><input type="time" data-s="nightStart"></div>
-      <div class="row"><span class="main">until</span><input type="time" data-s="nightEnd"></div>
-      <div class="row"><span class="main">Red clock at night (AOD)</span><input type="checkbox" class="tg" data-s="nightRed"></div>
-    </div>
-
-    <div class="sh">Alarms</div>
-    <div class="grp">
-      <div class="row"><span class="main">Default snooze (min)</span><input type="number" min="1" max="60" data-s="snoozeMin" style="width:70px"></div>
-      <div class="row"><span class="main">Sunrise light before (min)</span><input type="number" min="0" max="60" data-s="preAlarmMin" style="width:70px"></div>
-      <div class="row"><span class="main">Sunrise final brightness</span><input type="range" min="0.02" max="1" step="0.01" data-s="sunriseMax" style="width:45%"></div>
-      <div class="row"><span class="main">Keep screen on after the alarm (min)</span><input type="number" min="0" max="120" data-s="postAlarmMin" style="width:70px"></div>
-      <div class="row"><span class="main">Stop ringing after (min)</span><input type="number" min="1" max="60" data-s="ringMax" style="width:70px"></div>
-      <div class="row"><button class="link" onclick="post('ring',{})">Test alarm now</button></div>
-    </div>
-
-    <div class="sh">AI assistant</div>
-    <div class="grp">
-      <div class="row" style="display:block"><div class="pills" id="aiPills"></div></div>
-      <div class="row"><span class="main">Model</span><input type="text" data-s="aiModel" placeholder="gemini-2.5-flash"></div>
-      <div class="row" id="rowBase"><span class="main">Base URL</span><input type="text" data-s="aiBase" placeholder="https://api.openai.com/v1"></div>
-      <div class="row" id="rowBridge"><span class="main">Bridge URL</span><input type="text" data-s="aiBridge" placeholder="http://server:8787/ask"></div>
-      <div class="row"><span class="main"><span>Key / token</span> <span class="s" id="keySt"></span></span><input type="password" id="aiKey" placeholder="paste and press OK"><button class="link" onclick="saveS({aiKey:$('#aiKey').value});$('#aiKey').value=''">OK</button></div>
-    </div>
-
-    <div class="sh">ICS / CalDAV calendars (one URL per line)</div>
-    <div class="grp"><div class="row" style="display:block"><textarea id="ics" placeholder="https://user:pass@server/cal.ics"></textarea>
-      <div style="display:flex;align-items:center"><span class="s" id="calInfo" style="flex:1"></span><button class="link" onclick="saveS({ics:$('#ics').value})">Save</button></div>
-      <div class="s" style="margin-top:8px">Google Calendar: calendar.google.com → Settings → your calendar → "Integrate calendar" → copy the "Secret address in iCal format" and paste it here.</div></div></div>
-
-    <div class="sh">Todoist</div>
-    <div class="grp">
-      <div class="row"><span class="main"><span>API token</span> <span class="s" id="todoKeySt"></span><br><span class="s">Todoist → Settings → Integrations → Developer</span></span><input type="password" id="todoKey" placeholder="paste and press OK"><button class="link" onclick="saveS({todoistToken:$('#todoKey').value});$('#todoKey').value=''">OK</button></div>
-      <div class="row"><span class="main">Send new reminders to Todoist</span><input type="checkbox" class="tg" data-s="todoistPush"></div>
-      <div class="row"><span class="main s" id="todoInfo"></span><button class="link" onclick="post('todoist/sync')">Sync now</button></div>
-    </div>
-
-    <div class="sh">Security</div>
-    <div class="grp">
-      <div class="row"><span class="main">Access token</span><input type="password" id="tok" placeholder="unchanged"><button class="link" onclick="setToken()">OK</button></div>
-      <div class="row"><span class="main">Allow local network</span><input type="checkbox" class="tg" data-s="allowLan"></div>
-    </div>
-
-    <div class="sh">System</div>
-    <div class="grp">
-      <div class="row" style="display:block"><div style="margin-bottom:8px">Language</div><div class="pills" id="langPills"></div></div>
-      <div class="row"><button class="link" onclick="post('wake')">Turn the screen on</button></div>
-      <div class="row"><input type="text" id="msgTxt" placeholder="Show a message on the clock…" style="text-align:left;flex:1"><button class="link" onclick="post('message',{text:$('#msgTxt').value});$('#msgTxt').value=''">Send</button></div>
-      <div class="row"><button class="link" onclick="post('refresh')">Refresh weather and agenda</button></div>
-      <div class="row"><a class="link" href="/remote.apk" download>Download the Android remote app</a></div>
-      <div class="row"><span class="main s" id="ver"></span></div>
-    </div>
-  </section>
+<div class="app" id="app">
+  <aside class="side" id="side"><div class="pad" id="sidePad"></div></aside>
+  <main class="pane" id="main"><div class="pad" id="mainPad"></div></main>
 </div>
-
-<div class="modal" id="tmodal" onclick="if(event.target===this)this.classList.remove('on')">
-  <div class="sheet">
-    <div class="top"><button class="link" onclick="$('#tmodal').classList.remove('on')">Cancel</button><b>Edit reminder</b><button class="link" style="font-weight:600" onclick="saveTask()">Save</button></div>
-    <div class="grp">
-      <div class="row"><input type="text" id="tTitle" style="text-align:left;flex:1"></div>
-      <div class="row"><span class="main">Date</span><input type="date" id="tDate"></div>
-      <div class="row"><span class="main">Time</span><input type="time" id="tTime"></div>
-      <div class="row"><span class="main">Sound</span><input type="checkbox" class="tg" id="tSound"></div>
-      <div class="row"><span class="main">Repeat until done</span><select id="tRepeat"></select></div>
-    </div>
-    <div class="grp" style="margin-top:20px"><div class="row"><button class="link" onclick="post('task/toggle',{id:editingTask});$('#tmodal').classList.remove('on')">Mark done / not done</button></div>
-      <div class="row"><button class="link" style="color:var(--rd)" onclick="post('task/delete',{id:editingTask});$('#tmodal').classList.remove('on')">Delete reminder</button></div></div>
-  </div>
-</div>
-
-<div class="modal" id="modal" onclick="if(event.target===this)closeM()">
-  <div class="sheet">
-    <div class="top"><button class="link" onclick="closeM()">Cancel</button><b id="mTitle">Alarm</b><button class="link" style="font-weight:600" onclick="saveAlarm()">Save</button></div>
-    <div style="text-align:center;margin:10px 0 18px"><input type="time" id="aTime" style="font-size:48px;text-align:center;font-weight:300"></div>
-    <div class="grp">
-      <div class="row" style="display:block"><div style="margin-bottom:10px">Repeat</div><div class="days" id="aDays"></div></div>
-      <div class="row"><span class="main">Label</span><input type="text" id="aLabel" placeholder="Alarm"></div>
-      <div class="row"><span class="main">Sound</span><select id="aSound"></select><button class="link" onclick="preview()">▶︎</button></div>
-      <div class="row"><span class="main">Volume</span><input type="range" min="5" max="100" id="aVol" style="width:50%"></div>
-      <div class="row"><span class="main">Gradual volume</span><select id="aRamp"><option value="0">Off</option><option value="15">15 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option></select></div>
-      <div class="row"><span class="main">Snooze</span><input type="checkbox" class="tg" id="aSnooze"></div>
-      <div class="row"><span class="main">Snooze minutes</span><input type="number" min="1" max="60" id="aSnzMin" style="width:70px"></div>
-    </div>
-    <div class="grp" style="margin-top:20px" id="aDelWrap"><div class="row"><button class="link" style="color:var(--rd)" onclick="delAlarm()">Delete alarm</button></div></div>
-  </div>
-</div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 
 <script>
-// ---------- i18n: English is the base language; Spanish translations below.
-const ES={
- 'Ringing':'Sonando','Stop':'Detener','Alarms':'Alarmas','Reminders':'Recordatorios','Agenda':'Agenda','Assistant':'Asistente','Settings':'Ajustes',
- 'With a time, the clock plays a chime and shows a message':'Con hora, el despertador avisa con un sonido y un mensaje','Clear completed':'Borrar completados',
- 'New reminder':'Nuevo recordatorio','What should I remind you?':'¿Qué hay que recordar?','Date':'Fecha','Time':'Hora','(optional, rings)':'(opcional, avisa)','Add':'Añadir',
- 'Next 7 days (calendars + local events)':'Próximos 7 días (calendarios + eventos locales)','Local events':'Eventos locales','New event':'Nuevo evento',
- 'Title':'Título','Meeting':'Reunión','Start':'Inicio','(empty = all day)':'(vacío = todo el día)','End':'Fin','Location':'Lugar','optional':'opcional','Add event':'Añadir evento',
- 'Clear':'Borrar','Plan my day tomorrow…':'Planifícame mañana…','Send':'Enviar',
- 'Battery (always plugged in)':'Batería (siempre enchufada)','Charge limit':'Límite de carga','Weather locations':'Ubicaciones del tiempo','Add city…':'Añadir ciudad…','Search':'Buscar',
- 'Time zone':'Zona horaria','Current':'Actual','Search zone (London, New York…)':'Buscar zona (Madrid, Canarias…)',
- 'Display & brightness':'Pantalla y brillo','Auto brightness (light sensor)':'Brillo automático (sensor de luz)','Auto adjustment':'Ajuste automático','Manual brightness':'Brillo manual',
- 'Max brightness at night':'Brillo máximo de noche','Always-on display (AOD)':'Siempre visible (AOD)','Idle brightness':'Brillo en reposo','Idle after (s)':'Reposo tras (s)',
- 'Double-tap when screen is off':'Doble toque con pantalla apagada','24-hour time':'Formato 24 h','Night mode from':'Modo noche desde','until':'hasta','Red clock at night (AOD)':'Hora en rojo de noche (AOD)',
- 'Default snooze (min)':'Posponer por defecto (min)','Sunrise light before (min)':'Luz de amanecer antes (min)','Sunrise final brightness':'Brillo final del amanecer',
- 'Keep screen on after the alarm (min)':'Pantalla encendida tras la alarma (min)','Stop ringing after (min)':'Dejar de sonar tras (min)','Test alarm now':'Probar alarma ahora',
- 'AI assistant':'Asistente IA','Model':'Modelo','Base URL':'URL base','Bridge URL':'URL del puente','Key / token':'Clave / token','paste and press OK':'pegar y pulsar OK',
- 'ICS / CalDAV calendars (one URL per line)':'Calendarios ICS / CalDAV (una URL por línea)','Save':'Guardar','Security':'Seguridad','Access token':'Token de acceso','unchanged':'sin cambios',
- 'Allow local network':'Permitir red local','System':'Sistema','Language':'Idioma','Turn the screen on':'Encender la pantalla','Show a message on the clock…':'Mostrar un mensaje en el despertador…',
- 'Refresh weather and agenda':'Actualizar tiempo y agenda','Download the Android remote app':'Descargar la app remota para Android',
- 'Cancel':'Cancelar','Alarm':'Alarma','Repeat':'Repetir','Label':'Etiqueta','Sound':'Sonido','Volume':'Volumen','Gradual volume':'Subida gradual','Off':'No','Snooze':'Posponer','Snooze minutes':'Minutos al posponer','Delete alarm':'Eliminar alarma',
- 'Tap a reminder to edit it':'Toca un recordatorio para editarlo','(alert on the clock)':'(aviso en el despertador)','Repeat until done':'Repetir hasta completarlo',
- 'Send now':'Enviar ahora','Later (10 min)':'Más tarde (10 min)','Done':'Hecho','Close':'Cerrar','Edit reminder':'Editar recordatorio','Mark done / not done':'Marcar hecho / pendiente',
- 'Delete reminder':'Eliminar recordatorio','API token':'Token de API','Todoist → Settings → Integrations → Developer':'Todoist → Ajustes → Integraciones → Desarrollador',
- 'Send new reminders to Todoist':'Enviar los recordatorios nuevos a Todoist','Sync now':'Sincronizar','Not connected':'Sin conectar','Synced at':'Sincronizado a las','Syncing…':'Sincronizando…',
- 'Google Calendar: calendar.google.com → Settings → your calendar → "Integrate calendar" → copy the "Secret address in iCal format" and paste it here.':'Google Calendar: calendar.google.com → Configuración → tu calendario → «Integrar el calendario» → copia la «Dirección secreta en formato iCal» y pégala aquí.',
- // dynamic
- 'Next: ':'Próxima: ','No active alarms':'No hay alarmas activas','No alarms. Tap ＋':'Sin alarmas. Pulsa ＋','Snoozed until':'Pospuesta hasta','snooze':'posponer',
- 'Nothing pending':'Nada pendiente','No events':'Sin eventos','None':'Ninguno','all day':'todo el día','All day':'Todo el día','Delete':'Eliminar',
- 'every day':'todos los días','weekdays':'entre semana','weekends':'fines de semana','primary':'principal','Primary':'Principal','Remove':'Quitar','No results':'Sin resultados',
- 'Full':'Completa','(saved)':'(guardada)','⚠️ missing key (Settings)':'⚠️ falta la clave (Ajustes)','Gemini CLI bridge':'Puente Gemini CLI','OpenAI / compatible':'OpenAI / compatible','CLI bridge':'Puente CLI',
- 'Plan my day tomorrow':'Planifícame mañana','Set an alarm at 7:15 on weekdays':'Pon una alarma a las 7:15 entre semana','What\'s the weather this weekend?':'¿Qué tiempo hará el fin de semana?',
- 'Remind me to call the doctor tomorrow at 10':'Recuérdame llamar al médico mañana a las 10','Automatic':'Automático','Error: ':'Error: ','Title and date are required':'Título y fecha son obligatorios',
- 'Delete this alarm?':'¿Eliminar esta alarma?','Also change the time zone to':'¿Cambiar también la zona horaria a','Clock access token:':'Token de acceso del despertador:',
- 'New alarm':'Nueva alarma','Edit alarm':'Editar alarma','no telemetry':'sin telemetría','charging':'cargando','full':'completa','on battery':'con batería',
- 'plugged in, not charging':'enchufada sin cargar','paused (limit':'en pausa (límite'
-};
-let LANG='en';
-const t=s=>LANG==='es'&&ES[s]!==undefined?ES[s]:s;
-const ORIG=new WeakMap();
-function applyI18n(){
-  const walk=n=>{for(const c of n.childNodes){
-    if(c.nodeType===3){const raw=ORIG.has(c)?ORIG.get(c):c.nodeValue;if(!ORIG.has(c))ORIG.set(c,raw);const k=raw.trim();if(k&&ES[k]!==undefined)c.nodeValue=raw.replace(k,t(k))}
-    else if(c.nodeType===1&&!['SCRIPT','STYLE'].includes(c.tagName)&&!c.hasAttribute('data-dyn')){
-      if(c.placeholder!==undefined&&c.getAttribute('placeholder')){if(!c.dataset.ph)c.dataset.ph=c.getAttribute('placeholder');c.placeholder=t(c.dataset.ph)}
-      walk(c)}}};
-  for(const id of ['remTxt','tRepeat','newTaskRepeat','alarms','tasks','agenda','events','chat','locs','geoRes','tzRes','chgPills','aiPills','langPills','snzBtns'])document.getElementById(id)?.setAttribute('data-dyn','');
-  walk(document.body);document.documentElement.lang=LANG;
-}
+'use strict';
+// ---------- basics
+let LANG=(navigator.language||'en').startsWith('es')?'es':'en';
+const L=(en,es)=>LANG==='es'?es:en;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const EMB=/RewakeRemote/.test(navigator.userAgent)&&window.RewakeRemote;
+let S=null, route='home', busy=false, asking=false, zones=null, chats=null, geoRes=null, lastRoute='';
 
-const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S=null, editing=null, days=0, tab=localStorage.tab||'alarms', zones=null, asking=false;
-const DL=()=>LANG==='es'?['L','M','X','J','V','S','D']:['M','T','W','T','F','S','S'];
-const DS=()=>LANG==='es'?['lun','mar','mié','jue','vie','sáb','dom']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+// token handed over by the remote app (?t=…), then removed from the address
+(()=>{const q=new URLSearchParams(location.search);if(q.has('t')){localStorage.tok=q.get('t');history.replaceState(null,'',location.pathname+location.hash)}})();
+
 const WMO={0:['Clear','Despejado'],1:['Mostly clear','Mayormente despejado'],2:['Partly cloudy','Parcialmente nublado'],3:['Cloudy','Nublado'],45:['Fog','Niebla'],48:['Fog','Niebla'],51:['Drizzle','Llovizna'],53:['Drizzle','Llovizna'],55:['Drizzle','Llovizna'],61:['Light rain','Lluvia débil'],63:['Rain','Lluvia'],65:['Heavy rain','Lluvia intensa'],71:['Light snow','Nieve débil'],73:['Snow','Nieve'],75:['Heavy snow','Nevada intensa'],80:['Showers','Chubascos'],81:['Heavy showers','Chubascos fuertes'],82:['Violent showers','Chubascos torrenciales'],95:['Thunderstorm','Tormenta'],96:['Thunderstorm with hail','Tormenta con granizo'],99:['Thunderstorm with hail','Tormenta con granizo']};
 const wmo=c=>(WMO[c]||['',''])[LANG==='es'?1:0];
-const pad=n=>String(n).padStart(2,'0');
-const hm=(h,m)=>S&&!S.settings.use24h?`${h%12||12}:${pad(m)} ${LANG==='es'?(h<12?'a. m.':'p. m.'):(h<12?'AM':'PM')}`:`${pad(h)}:${pad(m)}`;
-const tms=ms=>{const d=new Date(ms);return hm(d.getHours(),d.getMinutes())};
+const loc=()=>LANG==='es'?'es-ES':'en-US';
+const h24=()=>!S||S.settings.use24h;
+const hm=(h,m)=>h24()?`${pad(h)}:${pad(m)}`:`${h%12||12}:${pad(m)} ${h<12?'AM':'PM'}`;
+const tz=()=>S&&S.tz||undefined;
+const tms=ms=>new Date(ms).toLocaleTimeString(loc(),{timeZone:tz(),hour:'2-digit',minute:'2-digit',hour12:!h24()});
+const dayKey=ms=>new Date(ms).toLocaleDateString('en-CA',{timeZone:tz()});
 const pct=v=>{const l=Math.floor(v*254)+1,p=l*100/255;return p<10?p.toFixed(1)+' %':Math.floor(p)+' %'};
-const locale=()=>LANG==='es'?'es-ES':'en-US';
-function rep(d){if(!d)return'';if(d==127)return t('every day');if(d==31)return t('weekdays');if(d==96)return t('weekends');return DS().filter((_,i)=>d&(1<<i)).join(', ')}
+const DL=()=>LANG==='es'?['L','M','X','J','V','S','D']:['M','T','W','T','F','S','S'];
+const DS=()=>LANG==='es'?['lun','mar','mié','jue','vie','sáb','dom']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function rep(d){if(!d)return'';if(d==127)return L('every day','todos los días');if(d==31)return L('weekdays','entre semana');if(d==96)return L('weekends','fines de semana');return DS().filter((_,i)=>d&(1<<i)).join(', ')}
+const dur=ms=>{ms=Math.max(0,ms);const s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+pad(m):m)+':'+pad(s%60)};
+const lum=hex=>{const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ink=bg=>lum(bg)>.45?'#2A2522':'#F2EEE6';
 
+// ---------- API
 async function api(path,opt={}){
   const h={'Content-Type':'application/json'}; if(localStorage.tok)h['X-Token']=localStorage.tok;
   const r=await fetch('/api/'+path,{...opt,headers:h});
-  if(r.status===401){const tk=prompt(t('Clock access token:'));if(tk!==null){localStorage.tok=tk;return api(path,opt)}throw new Error('token')}
+  if(r.status===401){const tk=prompt(L('Clock access token:','Token de acceso del despertador:'));
+    if(tk!==null){localStorage.tok=tk;if(EMB)try{RewakeRemote.token(tk)}catch(e){}return api(path,opt)}throw new Error('token')}
   if(!r.ok)throw new Error(await r.text());
   return r.json();
 }
-async function post(p,b={}){try{S=await api(p,{method:'POST',body:JSON.stringify(b)});render();return S}catch(e){alert(t('Error: ')+e.message)}}
+async function post(p,b={}){try{S=await api(p,{method:'POST',body:JSON.stringify(b)});render(true);return S}catch(e){alert(L('Error: ','Error: ')+e.message)}}
+const saveS=o=>post('settings',o);
 async function load(){try{S=await api('state');render()}catch(e){console.log(e)}}
-function saveS(o){return post('settings',o)}
 
-function render(){
+// ---------- icons (same glyphs as the tablet's Settings)
+const SV=(b,f='none')=>`<svg viewBox="0 0 24 24" fill="${f}" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+const IC={
+ battery:SV('<rect x="2.5" y="7" width="16.5" height="10" rx="2.4"/><path d="M21.5 10.5v3"/><rect x="5" y="9.5" width="8" height="5" rx="1" fill="#fff" stroke="none"/>'),
+ sun:SV('<circle cx="12" cy="12" r="4" fill="#fff"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>'),
+ clock:SV('<circle cx="12" cy="12" r="8.6"/><path d="M12 7v5l3.3 2"/>'),
+ grid:SV('<rect x="4" y="4" width="7" height="7" rx="1.8" fill="#fff" stroke="none"/><rect x="13" y="4" width="7" height="7" rx="1.8" fill="#fff" stroke="none"/><rect x="4" y="13" width="7" height="7" rx="1.8" fill="#fff" stroke="none"/><rect x="13" y="13" width="7" height="7" rx="1.8" fill="#fff" stroke="none"/>'),
+ alarm:SV('<circle cx="12" cy="13" r="7.2"/><path d="M12 9.5V13l2.4 1.6M4.5 5.2 7 3.2M19.5 5.2 17 3.2M7.5 19.6 6 21.2M16.5 19.6 18 21.2"/>'),
+ cal:SV('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+ cloud:SV('<path d="M7 18.5h10.2a4.3 4.3 0 0 0 .4-8.6A6 6 0 0 0 6.1 11 3.8 3.8 0 0 0 7 18.5z" fill="#fff" stroke="none"/>'),
+ wave:SV('<path d="M4 10v4M8 7v10M12 4.5v15M16 7v10M20 10v4"/>'),
+ remote:SV('<rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M11 17.6h2"/>'),
+ gear:SV('<circle cx="12" cy="12" r="7.4" stroke-width="3.6" stroke-dasharray="2.9 2.9"/><circle cx="12" cy="12" r="5.2" fill="#fff" stroke="none"/><circle cx="12" cy="12" r="2" fill="#8e8e93" stroke="none"/>'),
+ check:SV('<circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/>'),
+ timer:SV('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M9.5 2.8h5M18.4 6.6l1.4-1.4"/>'),
+ spark:SV('<path d="M12 3c.8 4.6 3.4 7.2 8 8-4.6.8-7.2 3.4-8 8-.8-4.6-3.4-7.2-8-8 4.6-.8 7.2-3.4 8-8z" fill="#fff" stroke="none"/>'),
+ list:SV('<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.6" cy="7" r="1.2" fill="#fff"/><circle cx="4.6" cy="12" r="1.2" fill="#fff"/><circle cx="4.6" cy="17" r="1.2" fill="#fff"/>'),
+};
+const ico=(k,c)=>`<span class="ico" style="background:${c}">${IC[k]}</span>`;
+
+const SECTIONS=[
+ [['battery','Battery','Batería','battery','#34C759'],['display','Display & brightness','Pantalla y brillo','sun','#0A84FF'],['clock','Clock style','Estilo del reloj','clock','#FF9F0A'],['homescreen','Home screen','Pantalla de inicio','grid','#5E5CE6']],
+ [['alarmset','Alarm options','Opciones de alarma','alarm','#FF453A'],['calendar','Calendar & reminders','Calendario y recordatorios','cal','#FF6A3D'],['weather','Weather','Tiempo','cloud','#32ADE6']],
+ [['voice','Voice & assistant','Voz y asistente','wave','#BF5AF2'],['remote','Remote control','Control remoto','remote','#30B0C7'],['general','General','General','gear','#8E8E93']],
+];
+const CONTROL=[['alarms','Alarms','Alarmas','alarm','#FF9F0A'],['tasks','Reminders','Recordatorios','check','#FF453A'],['agenda','Agenda','Agenda','cal','#0A84FF'],['timers','Timers','Temporizadores','timer','#30D158'],['ai','Assistant','Asistente','spark','#BF5AF2']];
+const ALL=[...CONTROL,...SECTIONS.flat()];
+const titleOf=r=>{if(r==='history')return L('History','Historial');if(r.startsWith('chat:'))return L('Conversation','Conversación');const x=ALL.find(e=>e[0]===r);return x?L(x[1],x[2]):''};
+
+// ---------- small controls
+const row=(title,sub='',ctrl='',o={})=>`<div class="row ${o.cls||''}"${o.go?` data-go="${o.go}"`:''}${o.act?` data-act="${o.act}"`:''}${o.a!==undefined?` data-a='${esc(JSON.stringify(o.a))}'`:''}>${o.icon||''}<div class="main"><div class="t"${o.color?` style="color:${o.color}"`:''}>${title}</div>${sub?`<div class="s">${sub}</div>`:''}</div>${ctrl}</div>`;
+const tg=k=>`<input type="checkbox" class="tg" data-k="${k}" ${S.settings[k]?'checked':''}>`;
+const seg=(k,opts)=>`<div class="pills">${opts.map(([v,n])=>`<button class="${String(S.settings[k])===String(v)?'on':''}" data-k="${k}" data-v="${esc(v)}">${n}</button>`).join('')}</div>`;
+const step=(k,min,max,suf='',d=1)=>`<div class="stepper"><button data-step="${k}" data-d="${-d}" data-min="${min}" data-max="${max}">−</button><span>${S.settings[k]}${suf}</span><button data-step="${k}" data-d="${d}" data-min="${min}" data-max="${max}">+</button></div>`;
+const slider=(title,k,min,max,st,label,color)=>`<div class="col"><div class="rt"><span class="main">${title}</span><span class="s">${label}</span></div><input type="range" data-k="${k}" min="${min}" max="${max}" step="${st}" value="${S.settings[k]}"${color?` style="accent-color:${color}"`:''}></div>`;
+const timeIn=k=>`<input type="time" data-k="${k}" value="${esc(S.settings[k])}">`;
+const colSeg=(title,sub,k,opts)=>`<div class="col"><div class="rt"><span class="main">${title}${sub?`<div class="s">${sub}</div>`:''}</span></div>${seg(k,opts)}</div>`;
+const grp=(h,body,cls='')=>(h?`<div class="sh">${h}</div>`:'')+`<div class="grp ${cls}">${body}</div>`;
+const chev='<span class="chev"></span>';
+
+// ---------- navigation (history-based, so the phone's back gesture works)
+function go(r,push=true){
+  if(r===route&&push)return;
+  const back=depth(r)<depth(route);
+  route=r; if(push)history.pushState({r},'','#'+r);
+  if(r==='history'||r.startsWith('chat:'))loadChats();
+  render(false,back?'enterBack':'enter');
+}
+const depth=r=>r==='home'?0:r==='history'?2:r.startsWith('chat:')?3:1;
+window.addEventListener('popstate',e=>{const r=(e.state&&e.state.r)||'home';const back=depth(r)<depth(route);route=r;if(r==='history')loadChats();render(false,back?'enterBack':'enter')});
+function parentOf(r){return r==='history'?'ai':r.startsWith('chat:')?'history':'home'}
+function goBack(){if(history.state&&history.state.r&&history.length>1)history.back();else go(parentOf(route))}
+const wide=()=>matchMedia('(min-width:900px)').matches;
+
+// ---------- render
+function render(force,anim){
   if(!S)return;
   const s=S.settings, lg=s.language==='auto'?((navigator.language||'en').startsWith('es')?'es':'en'):s.language;
-  if(lg!==LANG){LANG=lg;applyI18n()}
-  const now=new Date(), prim=s.locations[0]||{};
-  $('#clock').textContent=hm(now.getHours(),now.getMinutes());
-  $('#date').textContent=now.toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'});
-  const w=S.weather[prim.id]; $('#wx').innerHTML=w?`<b>${Math.round(w.temp)}°</b>${esc(prim.name)} · ${wmo(w.code)}`:esc(prim.name||'');
-  $('#ring').classList.toggle('on',!!S.ringing);
-  if(S.ringing){$('#ringTxt').textContent='⏰ '+S.ringing.label;
-    $('#snzBtns').innerHTML=[S.ringing.snoozeMin,5,10,15,30].filter((v,i,a)=>a.indexOf(v)===i).map(m=>`<button class="btn" onclick="post('snooze',{minutes:${m}})">+${m} min</button>`).join(' ')}
-  $('#nextTxt').textContent=S.nextAlarm?t('Next: ')+S.nextAlarm.text:t('No active alarms');
-  $('#alarms').innerHTML=S.alarms.length?S.alarms.map(a=>{
-    const snz=a.snoozeAt>Date.now()?`<div class="s" style="color:var(--or)">${t('Snoozed until')} ${tms(a.snoozeAt)}</div>`:'';
-    return `<div class="row ${a.enabled?'':'off'}"><div class="main" onclick="editAlarm(${a.id})" style="cursor:pointer">
-      <div class="big">${hm(a.hour,a.minute)}</div><div class="t">${esc(a.label)}${a.days?', '+rep(a.days):''} · ${t('snooze')} ${a.snoozeMin} min</div>${snz}</div>
-      <input type="checkbox" class="tg" ${a.enabled?'checked':''} onchange="post('alarm',{id:${a.id},enabled:this.checked})"></div>`}).join('')
-    :`<div class="muted">${t('No alarms. Tap ＋')}</div>`;
-  const tasks=[...S.tasks].sort((a,b)=>(a.done-b.done)||((a.due||'9999').localeCompare(b.due||'9999'))||(a.created-b.created));
-  const rl=m=>(S.repeatOptions.find(o=>o.min==m)||{label:m+' min'}).label;
-  $('#tasks').innerHTML=tasks.length?tasks.map(x=>{const meta=[];if(x.due)meta.push(esc(x.due.replace('T',' · ')));if(x.due.length>10)meta.push(x.sound?'🔔':'🔕');
-    if(x.repeatMin>0)meta.push('↻ '+esc(rl(x.repeatMin)));if(x.source==='todoist')meta.push('Todoist');
-    return `<div class="row ${x.done?'done':''}"><div class="chk ${x.done?'on':''}" onclick="post('task/toggle',{id:${x.id}})"></div>
-    <div class="main" style="cursor:pointer" onclick="editTask(${x.id})"><div class="t">${esc(x.title)}</div>${meta.length?`<div class="s">${meta.join(' · ')}</div>`:''}</div>
-    <button class="link" style="color:var(--l3)" onclick="post('task/delete',{id:${x.id}})">✕</button></div>`}).join(''):`<div class="muted">${t('Nothing pending')}</div>`;
-  const rs=$('#newTaskRepeat'); if(!rs.options.length||rs.dataset.lang!==LANG){rs.dataset.lang=LANG;rs.innerHTML=S.repeatOptions.map(o=>`<option value="${o.min}">${esc(o.label)}</option>`).join('');
-    $('#tRepeat').innerHTML=rs.innerHTML}
-  const bn=S.banner&&S.banner.taskIds&&S.banner.taskIds.length?S.banner:null;
-  $('#remCard').classList.toggle('on',!!bn); if(bn)$('#remTxt').textContent='🔔 '+bn.title+': '+bn.text.replace(/\n/g,'  ');
-  const td=S.todoist; const tdInfo=!td.connected?t('Not connected'):(td.error?t('Error: ')+td.error:(td.synced?t('Synced at')+' '+tms(td.synced):t('Syncing…')));
-  $('#todoInfo').textContent=tdInfo; $('#todoSt').textContent=td.connected?'· Todoist: '+tdInfo:''; $('#todoKeySt').textContent=td.connected?t('(saved)'):'';
-  let last='';
-  $('#agenda').innerHTML=S.agenda.length?S.agenda.map(e=>{const d=new Date(e.start);const k=d.toDateString();let h='';
-    if(k!==last){last=k;h=`<div class="sh" style="margin:14px 16px 4px">${d.toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'short'})}</div>`}
-    return h+`<div class="row"><div class="bar ${e.local?'loc':''}"></div><div class="main"><div class="t">${esc(e.title)}</div>
-      <div class="s">${e.allDay?t('All day'):tms(e.start)+(e.end>e.start?' – '+tms(e.end):'')}${e.location?' · '+esc(e.location):''}</div></div></div>`}).join('')
-    :`<div class="muted">${t('No events')}</div>`;
-  $('#events').innerHTML=S.events.length?S.events.map(e=>`<div class="row"><div class="main"><div class="t">${esc(e.title)}</div>
-    <div class="s">${esc(e.date)} ${e.start?esc(e.start)+(e.end?'–'+esc(e.end):''):t('all day')}</div></div>
-    <button class="link" style="color:var(--rd)" onclick="post('event/delete',{id:${e.id}})">${t('Delete')}</button></div>`).join(''):`<div class="muted">${t('None')}</div>`;
-  // Assistant
-  const prov={gemini:'Gemini',openai:'OpenAI-compatible',bridge:t('Gemini CLI bridge')}[s.aiProvider];
-  $('#aiInfo').textContent=`${prov}${s.aiProvider!=='bridge'?' · '+s.aiModel:''}${s.hasAiKey||s.aiProvider==='bridge'?'':' · '+t('⚠️ missing key (Settings)')}`;
-  const ch=$('#chat'); const atBottom=ch.scrollTop+ch.clientHeight>=ch.scrollHeight-30;
-  ch.innerHTML=(S.chat.length?S.chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.text)}</div>`).join('')
-    :`<div class="sugs">${['Plan my day tomorrow','Set an alarm at 7:15 on weekdays','What\'s the weather this weekend?','Remind me to call the doctor tomorrow at 10'].map(x=>`<button onclick="ask(this.textContent)">${esc(t(x))}</button>`).join('')}</div>`)
-    +((S.thinking||asking)?'<div class="msg a dots"><span></span><span></span><span></span></div>':'');
-  if(atBottom)ch.scrollTop=ch.scrollHeight;
-  // Settings
-  document.querySelectorAll('[data-s]').forEach(el=>{if(document.activeElement===el)return;const v=s[el.dataset.s];if(el.type==='checkbox')el.checked=!!v;else el.value=v});
-  $('#idlePct').textContent=pct(s.idleLevel);
-  const b=S.battery; $('#batLvl').textContent=b.level+' %'; $('#batSt').textContent=b.state+(b.temperature?` · ${b.temperature} °C`:'');
-  $('#chgPills').innerHTML=[50,60,70,80,90,100].map(v=>`<button class="${s.chargeLimit==v?'on':''}" onclick="saveS({chargeLimit:${v}})">${v==100?t('Full'):v+' %'}</button>`).join('');
-  $('#aiPills').innerHTML=[['gemini','Gemini'],['openai',t('OpenAI / compatible')],['bridge',t('CLI bridge')]].map(([k,n])=>`<button class="${s.aiProvider==k?'on':''}" onclick="saveS({aiProvider:'${k}'})">${n}</button>`).join('');
-  $('#langPills').innerHTML=[['auto',t('Automatic')],['en','English'],['es','Español']].map(([k,n])=>`<button class="${s.language==k?'on':''}" onclick="saveS({language:'${k}'})">${n}</button>`).join('');
-  $('#rowBase').style.display=s.aiProvider==='openai'?'':'none'; $('#rowBridge').style.display=s.aiProvider==='bridge'?'':'none';
-  $('#keySt').textContent=s.hasAiKey?t('(saved)'):'';
-  $('#locs').innerHTML=s.locations.map((l,i)=>`<div class="row"><div class="main"><div class="t">${esc(l.name)}${i==0?' · '+t('primary'):''}</div><div class="s">${esc(l.region||'')} ${S.weather[l.id]?'· '+Math.round(S.weather[l.id].temp)+'°':''}</div></div>
-    ${i>0?`<button class="link" onclick="post('location/primary',{id:${l.id}})">${t('Primary')}</button>`:''}
-    ${s.locations.length>1?`<button class="link" style="color:var(--rd)" onclick="post('location/delete',{id:${l.id}})">${t('Remove')}</button>`:''}</div>`).join('');
-  $('#tzCur').textContent=S.tz;
-  if(document.activeElement!==$('#ics'))$('#ics').value=s.ics;
-  $('#calInfo').textContent=S.calErr?t('Error: ')+S.calErr:'';
-  $('#ver').textContent=`Rewake ${S.version} · ${S.tz} · MCP: ${location.origin}/mcp · ${t('no telemetry')}`;
+  if(lg!==LANG){LANG=lg;document.documentElement.lang=LANG}
+  document.title=S.name||'Rewake';
+  $('#app').classList.toggle('inpage',route!=='home');
+  $('#sidePad').innerHTML=sideHtml();
+  const m=$('#mainPad');
+  const r=route==='home'?(wide()?'alarms':null):route;
+  const changed=r!==lastRoute;
+  if(r&&(force||changed||!(busy||m.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))){
+    m.innerHTML=pageHtml(r); lastRoute=r;
+    if(changed){$('#main').scrollTop=0; if(anim&&!wide()){m.classList.remove('enter','enterBack');void m.offsetWidth;m.classList.add(anim)}}
+    if(r==='ai'){const c=$('#chat');if(c)c.scrollIntoView({block:'end'})}
+  }
+  if(route==='home'&&anim==='enterBack'&&!wide()){const sp=$('#sidePad');sp.classList.remove('enterBack');void sp.offsetWidth;sp.classList.add('enterBack')}
+  tick();
 }
 
-document.querySelectorAll('[data-s]').forEach(el=>el.addEventListener('change',()=>{
-  const k=el.dataset.s;let v=el.type==='checkbox'?el.checked:el.value;if(el.type==='number'||el.type==='range')v=+v;saveS({[k]:v})}));
-function setToken(){const v=$('#tok').value;post('settings',{token:v}).then(()=>{localStorage.tok=v;$('#tok').value=''})}
-async function geo(){const q=$('#cityQ').value.trim();if(!q)return;const r=await api('geocode?q='+encodeURIComponent(q));
-  window._geo=r;
-  $('#geoRes').innerHTML=r.map((p,i)=>`<div class="row"><div class="main"><div class="t">${esc(p.name)}</div><div class="s">${esc([p.region,p.country,p.tz].filter(Boolean).join(' · '))}</div></div>
-    <button class="link" onclick="addLoc(${i},false)">${t('Add')}</button><button class="link" onclick="addLoc(${i},true)">${t('Primary')}</button></div>`).join('')||`<div class="muted">${t('No results')}</div>`}
-function addLoc(i,primary){const p=window._geo[i];const useTz=primary&&p.tz&&p.tz!==S.tz&&confirm(`${t('Also change the time zone to')} ${p.tz}?`);
-  post('location',{name:p.name,region:[p.region,p.country].filter(Boolean).join(', '),lat:p.lat,lon:p.lon,tz:p.tz,primary,useTz});$('#geoRes').innerHTML='';$('#cityQ').value=''}
-async function tzSearch(){const q=$('#tzQ').value.trim().replace(/ /g,'_').toLowerCase();if(!zones)zones=await api('timezones');
-  $('#tzRes').innerHTML=q?zones.filter(z=>z.toLowerCase().includes(q)).slice(0,20).map(z=>`<div class="row" style="cursor:pointer" onclick="saveS({timezone:'${z}'});$('#tzQ').value='';$('#tzRes').innerHTML=''"><span class="main">${z.replace(/_/g,' ')}</span></div>`).join(''):''}
-const today=()=>{const n=new Date();return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`};
-function addTask(){const x=$('#newTask').value.trim();if(!x)return;let d=$('#newTaskDue').value,h=$('#newTaskTime').value;
-  if(h&&!d)d=today();
-  post('task',{title:x,due:h?`${d}T${h}`:d,sound:$('#newTaskSound').checked,repeatMin:h?+$('#newTaskRepeat').value:0});
-  ['#newTask','#newTaskDue','#newTaskTime'].forEach(q=>$(q).value='')}
-// Shows the reminder on the clock right away (alert at the current minute)
-function sendNow(){const x=$('#newTask').value.trim();if(!x)return;const n=new Date();
-  post('task',{title:x,due:`${today()}T${pad(n.getHours())}:${pad(n.getMinutes())}`,sound:$('#newTaskSound').checked,repeatMin:+$('#newTaskRepeat').value});$('#newTask').value=''}
-let editingTask=null;
-function editTask(id){const x=S.tasks.find(q=>q.id===id);if(!x)return;editingTask=id;
-  $('#tTitle').value=x.title;$('#tDate').value=x.due.slice(0,10);$('#tTime').value=x.due.length>10?x.due.slice(11,16):'';
-  $('#tSound').checked=x.sound;$('#tRepeat').value=String(x.repeatMin);$('#tmodal').classList.add('on')}
-function saveTask(){const d=$('#tDate').value,h=$('#tTime').value;
-  post('task',{id:editingTask,title:$('#tTitle').value.trim(),due:h?`${d||today()}T${h}`:d,sound:$('#tSound').checked,repeatMin:h?+$('#tRepeat').value:0});$('#tmodal').classList.remove('on')}
-function addEvent(){const b={title:$('#evTitle').value.trim(),date:$('#evDate').value,start:$('#evStart').value,end:$('#evEnd').value,location:$('#evLoc').value.trim()};
-  if(!b.title||!b.date){alert(t('Title and date are required'));return}post('event',b);['#evTitle','#evStart','#evEnd','#evLoc'].forEach(q=>$(q).value='')}
-async function ask(x){const txt=(x||$('#aiIn').value).trim();if(!txt||asking)return;$('#aiIn').value='';asking=true;
-  S.chat.push({role:'user',text:txt});render();try{S=await api('assistant',{method:'POST',body:JSON.stringify({text:txt})})}catch(e){alert(t('Error: ')+e.message)}asking=false;render()}
+function secValue(id){
+  const s=S.settings;
+  switch(id){
+    case 'battery':return S.battery.level+' %';
+    case 'display':return s.brightAuto?L('Automatic','Automático'):pct(s.brightManual);
+    case 'clock':return (S.meta.themes.find(t=>t.id===s.clockTheme)||{}).name||'';
+    case 'homescreen':return s.layout==='split'?L('Split','Dividida'):L('Full','Completa');
+    case 'alarmset':return '';
+    case 'calendar':return [s.ics?'ICS':'',S.todoist.connected?'Todoist':''].filter(Boolean).join(' · ');
+    case 'weather':return (s.locations[0]||{}).name||'';
+    case 'voice':return L('Offline','Sin conexión');
+    case 'remote':return 'Tailscale';
+    default:return {en:'English',es:'Español'}[s.language]||L('Automatic','Automático');
+  }
+}
+function ctrlValue(id){
+  const on=S.alarms.filter(a=>a.enabled).length;
+  switch(id){
+    case 'alarms':return S.nextAlarm?S.nextAlarm.text:(on?on+'':L('Off','Apagadas'));
+    case 'tasks':{const n=S.tasks.filter(x=>!x.done).length;return n?String(n):''}
+    case 'agenda':{const k=dayKey(Date.now());const n=S.agenda.filter(e=>dayKey(e.start)===k).length;return n?L(n+' today',n+' hoy'):''}
+    case 'timers':return S.timers.length?String(S.timers.length):(S.stopwatch.startedAt?'⏱':'');
+    default:return '';
+  }
+}
+function navRow(e,sel){
+  const [id,en,es,ic,c]=e;const v=id in{alarms:1,tasks:1,agenda:1,timers:1,ai:1}?ctrlValue(id):secValue(id);
+  return `<div class="row ${sel?'sel':''}" data-go="${id}">${ico(ic,c)}<div class="main"><div class="t">${L(en,es)}</div></div>${v?`<span class="v">${esc(v)}</span>`:''}${chev}</div>`;
+}
+function sideHtml(){
+  const s=S.settings, prim=s.locations[0]||{}, w=S.weather[prim.id];
+  const sel=route==='home'?(wide()?'alarms':''):(route==='history'||route.startsWith('chat:')?'ai':route);
+  const now=new Date();
+  const time=now.toLocaleTimeString(loc(),{timeZone:tz(),hour:'2-digit',minute:'2-digit',hour12:!h24()});
+  const date=now.toLocaleDateString(loc(),{timeZone:tz(),weekday:'long',day:'numeric',month:'long'});
+  let h='';
+  if(EMB)h+=`<div class="nav"><button class="back" data-act="exit">‹ ${L('Clocks','Despertadores')}</button></div>`;
+  else h+='<div style="height:14px"></div>';
+  h+=`<h1>${esc(S.name||'Rewake')}</h1><div class="sub">${esc(date)}</div>`;
+  h+=`<div class="hero"><div class="clock" id="heroClock">${esc(time)}</div><div class="wx">${w?`<b>${Math.round(w.temp)}°</b>${esc(prim.name)} · ${esc(wmo(w.code))}`:esc(prim.name||'')}</div></div>`;
+  if(S.ringing){const r=S.ringing;
+    h+=`<div class="alert"><b>⏰ ${esc(r.label)}</b>${[r.snoozeMin,5,10,15].filter((v,i,a)=>a.indexOf(v)===i).map(m=>`<button class="btn" data-act="snooze" data-a="${m}">+${m} min</button>`).join('')}<button class="btn k" data-act="stop">${L('Stop','Detener')}</button></div>`}
+  const bn=S.banner&&S.banner.taskIds&&S.banner.taskIds.length?S.banner:null;
+  if(bn)h+=`<div class="alert"><b>🔔 ${esc(bn.title)}: ${esc(bn.text.replace(/\n/g,'  '))}</b><button class="btn" data-act="later">${L('Later (10 min)','Más tarde (10 min)')}</button><button class="btn k" data-act="taskdone">${L('Done','Hecho')}</button><button class="btn" data-act="bannerx">${L('Close','Cerrar')}</button></div>`;
+  h+=`<div class="grp ic">${CONTROL.map(e=>navRow(e,sel===e[0])).join('')}</div>`;
+  h+=`<div class="sh">${L('Settings','Ajustes')}</div>`;
+  h+=SECTIONS.map((g,i)=>`<div class="grp ic"${i?'':' style="margin-top:0"'}>${g.map(e=>navRow(e,sel===e[0])).join('')}</div>`).join('');
+  h+=`<div class="foot">Rewake ${esc(S.version)} · ${L('no telemetry','sin telemetría')}</div>`;
+  return h;
+}
+function pageHtml(r){
+  const showBack=!wide()||r==='history'||r.startsWith('chat:');
+  const bl=r==='history'?L('Assistant','Asistente'):r.startsWith('chat:')?L('History','Historial'):(S.name||'Rewake');
+  let right='';
+  if(r==='alarms')right=`<button class="link" style="font-size:30px;line-height:1" data-act="newAlarm">＋</button>`;
+  if(r==='ai')right=`<button class="link" data-go="history">${L('History','Historial')}${S.chatCount?` (${S.chatCount})`:''}</button><button class="link" style="margin-left:16px" data-act="newChat">${L('New','Nueva')}</button>`;
+  const nav=`<div class="nav">${showBack?`<button class="back" data-act="back">‹ ${esc(bl)}</button>`:''}<span class="sp"></span>${right}</div>`;
+  const body=(P[r]||P[r.split(':')[0]]||(()=>''))(r);
+  return nav+`<h1>${esc(titleOf(r))}</h1>`+body;
+}
 
-function drawDays(){const L=DL();$('#aDays').innerHTML=L.map((l,i)=>`<button class="${days&(1<<i)?'on':''}" onclick="days^=${1<<i};drawDays()">${l}</button>`).join('')}
-function editAlarm(id){
-  const a=S.alarms.find(x=>x.id===id)||{hour:7,minute:0,label:t('Alarm'),days:0,sound:'builtin:amanecer',volume:70,ramp:30,snooze:true,snoozeMin:S.settings.snoozeMin};
-  editing=id||null;days=a.days;$('#mTitle').textContent=id?t('Edit alarm'):t('New alarm');
-  $('#aTime').value=`${pad(a.hour)}:${pad(a.minute)}`;$('#aLabel').value=a.label;$('#aVol').value=a.volume;
-  $('#aRamp').value=String([0,15,30,60,120,300,600].reduce((p,c)=>Math.abs(c-a.ramp)<Math.abs(p-a.ramp)?c:p,0));$('#aSnooze').checked=a.snooze;$('#aSnzMin').value=a.snoozeMin;
-  $('#aSound').innerHTML=S.sounds.map(([k,n])=>`<option value="${esc(k)}" ${k===a.sound?'selected':''}>${esc(n)}</option>`).join('');
-  $('#aDelWrap').style.display=id?'':'none';drawDays();$('#modal').classList.add('on')}
-function closeM(){$('#modal').classList.remove('on');api('preview/stop',{method:'POST',body:'{}'}).catch(()=>{})}
-function saveAlarm(){const [h,m]=($('#aTime').value||'07:00').split(':').map(Number);
-  const b={hour:h,minute:m,label:$('#aLabel').value||t('Alarm'),days,sound:$('#aSound').value,volume:+$('#aVol').value,ramp:+$('#aRamp').value,snooze:$('#aSnooze').checked,snoozeMin:+$('#aSnzMin').value||10,enabled:true};
-  if(editing)b.id=editing;post('alarm',b);closeM()}
-function delAlarm(){if(editing&&confirm(t('Delete this alarm?'))){post('alarm/delete',{id:editing});closeM()}}
-function preview(){api('preview',{method:'POST',body:JSON.stringify({sound:$('#aSound').value})}).catch(()=>{})}
+// ---------- pages
+const P={};
+P.alarms=()=>{
+  const list=S.alarms.length?S.alarms.map(a=>{
+    const snz=a.snoozeAt>Date.now()?`<div class="s" style="color:var(--or)">${L('Snoozed until','Pospuesta hasta')} ${tms(a.snoozeAt)}</div>`:'';
+    return `<div class="row ${a.enabled?'':'off'}"><div class="main" data-act="editAlarm" data-a="${a.id}"><div class="big">${hm(a.hour,a.minute)}</div>
+      <div class="t s">${esc(a.label)}${a.days?', '+rep(a.days):''}</div>${snz}</div><input type="checkbox" class="tg" data-alarm="${a.id}" ${a.enabled?'checked':''}></div>`}).join('')
+    :`<div class="muted">${L('No alarms. Tap ＋','Sin alarmas. Pulsa ＋')}</div>`;
+  return `<div class="sub">${S.nextAlarm?L('Next: ','Próxima: ')+esc(S.nextAlarm.text):L('No active alarms','No hay alarmas activas')}</div><div class="grp">${list}</div>`;
+};
+P.tasks=()=>{
+  const tasks=[...S.tasks].sort((a,b)=>(a.done-b.done)||((a.due||'9999').localeCompare(b.due||'9999'))||(a.created-b.created));
+  const rl=m=>(S.repeatOptions.find(o=>o.min==m)||{label:m+' min'}).label;
+  const list=tasks.length?tasks.map(x=>{const meta=[];if(x.due)meta.push(esc(x.due.replace('T',' · ')));if(x.due&&x.due.length>10)meta.push(x.sound?'🔔':'🔕');
+    if(x.repeatMin>0)meta.push('↻ '+esc(rl(x.repeatMin)));if(x.source==='todoist')meta.push('Todoist');
+    return `<div class="row ${x.done?'done':''}"><div class="chk ${x.done?'on':''}" data-act="toggleTask" data-a="${x.id}"></div>
+      <div class="main" data-act="editTask" data-a="${x.id}"><div class="t">${esc(x.title)}</div>${meta.length?`<div class="s">${meta.join(' · ')}</div>`:''}</div>
+      <button class="link" style="color:var(--l3)" data-act="delTask" data-a="${x.id}">✕</button></div>`}).join(''):`<div class="muted">${L('Nothing pending','Nada pendiente')}</div>`;
+  const td=S.todoist;
+  return `<div class="sub">${L('Tap a reminder to edit it','Toca un recordatorio para editarlo')} · <button class="link" data-act="clearDone">${L('Clear completed','Borrar completados')}</button>${td.connected?' · Todoist':''}</div>
+  <div class="grp">${list}</div>
+  ${grp(L('New reminder','Nuevo recordatorio'),`
+    <div class="row"><input type="text" class="full" id="nTitle" placeholder="${L('What should I remind you?','¿Qué hay que recordar?')}"></div>
+    ${row(L('Date','Fecha'),'','<input type="date" id="nDate">')}
+    ${row(L('Time','Hora'),L('Alert on the clock','Aviso en el despertador'),'<input type="time" id="nTime">')}
+    ${row(L('Sound','Sonido'),'','<input type="checkbox" class="tg" id="nSound" checked>')}
+    ${row(L('Repeat until done','Repetir hasta completarlo'),'',`<select id="nRepeat">${S.repeatOptions.map(o=>`<option value="${o.min}">${esc(o.label)}</option>`).join('')}</select>`)}
+    <div class="row"><button class="link" data-act="addTask">${L('Add','Añadir')}</button><span class="main"></span><button class="btn or" data-act="sendNow">${L('Show now','Mostrar ahora')}</button></div>`)}`;
+};
+P.agenda=()=>{
+  let last='';
+  const ag=S.agenda.length?S.agenda.map(e=>{const k=dayKey(e.start);let h='';
+    if(k!==last){last=k;h=`<div class="sh" style="margin:14px 16px 4px">${new Date(e.start).toLocaleDateString(loc(),{timeZone:tz(),weekday:'long',day:'numeric',month:'short'})}</div>`}
+    return h+`<div class="row"><div class="bar ${e.local?'loc':''}"></div><div class="main"><div class="t">${esc(e.title)}</div>
+      <div class="s">${e.allDay?L('All day','Todo el día'):tms(e.start)+(e.end>e.start?' – '+tms(e.end):'')}${e.location?' · '+esc(e.location):''}</div></div></div>`}).join('')
+    :`<div class="muted">${L('No events','Sin eventos')}</div>`;
+  const ev=S.events.length?S.events.map(e=>`<div class="row"><div class="main"><div class="t">${esc(e.title)}</div>
+    <div class="s">${esc(e.date)} ${e.start?esc(e.start)+(e.end?'–'+esc(e.end):''):L('all day','todo el día')}</div></div>
+    <button class="link red" data-act="delEvent" data-a="${e.id}">${L('Delete','Eliminar')}</button></div>`).join(''):`<div class="muted">${L('None','Ninguno')}</div>`;
+  return `<div class="sub">${L('Next 7 days: calendars and local events','Próximos 7 días: calendarios y eventos locales')}</div><div class="grp">${ag}</div>
+  ${grp(L('Local events','Eventos locales'),ev)}
+  ${grp(L('New event','Nuevo evento'),`
+    ${row(L('Title','Título'),'',`<input type="text" id="evTitle" placeholder="${L('Meeting','Reunión')}">`)}
+    ${row(L('Date','Fecha'),'','<input type="date" id="evDate">')}
+    ${row(L('Start','Inicio'),L('Empty = all day','Vacío = todo el día'),'<input type="time" id="evStart">')}
+    ${row(L('End','Fin'),'','<input type="time" id="evEnd">')}
+    ${row(L('Location','Lugar'),'',`<input type="text" id="evLoc" placeholder="${L('optional','opcional')}">`)}
+    <div class="row"><button class="link" data-act="addEvent">${L('Add event','Añadir evento')}</button></div>`)}`;
+};
+P.timers=()=>{
+  const tl=S.timers.length?S.timers.map(t=>{const run=t.endAt>0;
+    return `<div class="row"><div class="main"><div class="tmr" data-end="${run?t.endAt:''}" data-left="${t.left}">${dur(t.left)}</div><div class="s">${esc(t.label||L('Timer','Temporizador'))} · ${dur(t.durationMs)}</div></div>
+    <button class="btn" data-act="${run?'tPause':'tResume'}" data-a="${t.id}">${run?L('Pause','Pausa'):L('Resume','Seguir')}</button><button class="btn" data-act="tCancel" data-a="${t.id}">✕</button></div>`}).join('')
+    :`<div class="muted">${L('No timers running','Ningún temporizador en marcha')}</div>`;
+  const sw=S.stopwatch, run=sw.startedAt>0;
+  return `<div class="grp">${tl}</div>
+  ${grp(L('Start a timer','Iniciar temporizador'),`<div class="col"><div class="chips">${[1,3,5,10,15,20,30,60].map(m=>`<button data-act="tStart" data-a="${m}">${m<60?m+' min':'1 h'}</button>`).join('')}</div></div>
+    <div class="row"><input type="number" id="tMin" min="1" max="600" placeholder="min" style="width:70px;text-align:left"><input type="text" class="full" id="tLabel" placeholder="${L('Label (optional)','Etiqueta (opcional)')}"><button class="btn or" data-act="tStartCustom">${L('Start','Iniciar')}</button></div>`)}
+  ${grp(L('Stopwatch','Cronómetro'),`<div class="row"><div class="main"><div class="tmr" data-sw="${run?sw.startedAt:''}" data-acc="${sw.accumulated}">${dur(sw.elapsed)}</div>${sw.laps.length?`<div class="s">${sw.laps.length} ${L('laps','vueltas')}</div>`:''}</div>
+    <button class="btn" data-act="sw" data-a="${run?'lap':'reset'}">${run?L('Lap','Vuelta'):L('Reset','Reiniciar')}</button><button class="btn or" data-act="sw" data-a="${run?'stop':'start'}">${run?L('Stop','Parar'):L('Start','Iniciar')}</button></div>`)}`;
+};
+const cardsHtml=m=>(m.cards||[]).filter(c=>c.kind!=='weather').map(c=>`<span class="cd">${esc(c.title)}${c.sub?`<small>${esc(c.sub)}</small>`:''}</span>`).join('');
+const bubble=m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.text)}${m.role==='user'?'':cardsHtml(m)}</div>`;
+P.ai=()=>{
+  const llm=S.models.find(m=>m.kind==='llm'&&m.active&&m.installed);
+  const info=llm?`${esc(llm.name)} · ${L('on the clock, offline','en el despertador, sin conexión')}`:L('Simple commands on the clock · no local model installed','Órdenes sencillas en el despertador · sin modelo local');
+  const sug=[L('Plan my day tomorrow','Planifícame mañana'),L('Set an alarm at 7:15 on weekdays','Pon una alarma a las 7:15 entre semana'),L('What\'s the weather this weekend?','¿Qué tiempo hará el fin de semana?'),L('Remind me to call the doctor tomorrow at 10','Recuérdame llamar al médico mañana a las 10')];
+  return `<div class="sub">${info}</div><div class="grp"><div class="chat" id="chat">${S.chat.length?S.chat.map(bubble).join(''):`<div class="sugs">${sug.map(x=>`<button data-act="ask" data-a="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
+  ${(S.thinking||asking)?'<div class="msg a dots"><span></span><span></span><span></span></div>':''}</div>
+  <div class="row"><input type="text" class="full" id="aiIn" placeholder="${L('Ask or give an order…','Pregunta o pide algo…')}"><button class="btn or" data-act="ask">${L('Send','Enviar')}</button></div></div>
+  <div class="foot">${L('Finished conversations are kept for','Las conversaciones terminadas se guardan')} ${S.settings.chatKeepDays} ${L('days (Settings → Voice & assistant).','días (Ajustes → Voz y asistente).')}</div>`;
+};
+const dayLabel=ms=>{const k=dayKey(ms),t=dayKey(Date.now()),y=dayKey(Date.now()-864e5);return k===t?L('Today','Hoy'):k===y?L('Yesterday','Ayer'):new Date(ms).toLocaleDateString(loc(),{timeZone:tz(),weekday:'long',day:'numeric',month:'long'})};
+P.history=()=>{
+  if(!chats)return `<div class="muted">…</div>`;
+  if(!chats.length)return `<div class="muted">${L('No past conversations','Sin conversaciones anteriores')}</div>`;
+  let last='',h='';const groups=[];
+  chats.forEach(c=>{const d=dayLabel(c.end);if(d!==last){groups.push([d,[]]);last=d}groups[groups.length-1][1].push(c)});
+  groups.forEach(([d,list])=>{h+=grp(esc(d),list.map(c=>row(esc(c.title||'…'),`${tms(c.start)} · ${c.msgs.length} ${L('messages','mensajes')}`,chev,{go:'chat:'+c.id})).join(''))});
+  return `<div class="sub">${L('Deleted after','Se borran a los')} ${S.settings.chatKeepDays} ${L('days','días')}</div>`+h;
+};
+P.chat=r=>{
+  const id=+r.split(':')[1]; const c=(chats||[]).find(x=>x.id===id);
+  if(!c)return `<div class="muted">…</div>`;
+  return `<div class="sub">${esc(dayLabel(c.start))} · ${tms(c.start)}–${tms(c.end)}</div><div class="grp"><div class="chat">${c.msgs.map(bubble).join('')}</div></div>
+  <div class="grp"><div class="row" data-act="delChat" data-a="${c.id}"><span class="t red">${L('Delete conversation','Eliminar conversación')}</span></div></div>`;
+};
 
-function setTab(x){tab=x;localStorage.tab=x;document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===x));
-  document.querySelectorAll('section').forEach(sec=>sec.classList.toggle('hide',sec.id!=='t-'+x))}
-document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
-setTab(tab);load();setInterval(()=>{if(!asking)load()},8000);setInterval(render,15000);
+// settings sections
+P.battery=()=>{const b=S.battery;return grp(L('Always plugged in','Siempre enchufada'),`<div class="col"><div class="rt"><span class="batt">${b.level} %</span><span class="s main">${esc(b.state)}${b.temperature?` · ${b.temperature} °C`:''}</span></div>
+  <div style="margin:4px 0 8px">${L('Charge limit','Límite de carga')}</div>${seg('chargeLimit',[50,60,70,80,90,100].map(v=>[v,v==100?L('Full','Completa'):v+' %']))}
+  <div class="s" style="margin-top:10px;font-size:13px">${L('At the limit, charging stops and the tablet runs straight from the charger. Recommended: 60–80 %.','Al llegar al límite se corta la carga y la tablet funciona directamente del cargador. Recomendado: 60–80 %.')}</div></div>`)};
+P.display=()=>{const s=S.settings;const off=s.brightOffset;
+  return grp('',`${row(L('Auto brightness','Brillo automático'),L('Light sensor, with gradual ramp','Sensor de luz, con subida gradual'),tg('brightAuto'))}
+  ${s.brightAuto?slider(L('Adjust','Ajuste'),'brightOffset',-1,1,.05,off<-.05?L('darker','más oscuro'):off>.05?L('brighter','más claro'):'normal'):slider(L('Brightness','Brillo'),'brightManual',0,1,.01,pct(s.brightManual))}
+  ${slider(L('Max brightness at night','Brillo máximo de noche'),'nightCap',0,.3,.005,pct(s.nightCap),'var(--rd)')}
+  ${row(L('Always-on display (AOD)','Siempre visible (AOD)'),L('When idle, shows the time at minimum brightness','En reposo muestra la hora con brillo mínimo'),tg('aod'))}
+  ${s.aod?slider(L('Idle brightness','Brillo en reposo'),'idleLevel',0,.05,.001,pct(s.idleLevel),'var(--rd)'):''}
+  ${row(L('Idle after','Reposo tras'),'',step('idleSec',5,600,' s',5))}
+  ${row(L('Double-tap when screen is off','Doble toque con la pantalla apagada'),L('Wakes the tablet if it was turned off with the button','Despierta la tablet si se apagó con el botón'),tg('dt2w'))}
+  ${row(L('Haptic feedback','Vibración háptica'),'',tg('haptics'))}
+  ${row(L('24-hour time','Formato 24 horas'),'',tg('use24h'))}
+  ${row(L('Show seconds','Mostrar segundos'),'',tg('showSeconds'))}
+  ${row(L('Burn-in protection','Protección anti-quemado'),'',tg('burnIn'))}`)
+  +grp(L('Night mode','Modo noche'),`${row(L('From','Desde'),'',timeIn('nightStart'))}${row(L('Until','Hasta'),'',timeIn('nightEnd'))}${row(L('Red clock (AOD)','Hora en rojo (AOD)'),'',tg('nightRed'))}`)};
+function facePreview(t,body,bg){
+  const k=ink(body);
+  if(t.id==='ios')return `<div class="face" style="background:#000"><span style="font:200 34px InterDisplay,Inter;color:#fff">07:30</span></div>`;
+  if(t.id.startsWith('flip')){const card=`background:${body};color:${k};border-radius:8px;padding:4px 7px;font:600 26px/1 Inter;position:relative`;
+    return `<div class="face" style="background:${bg}"><div style="display:flex;gap:5px"><span style="${card}">07</span><span style="${card}">30</span></div></div>`}
+  if(t.id==='donut')return `<div class="face" style="background:${bg}"><div style="width:74px;height:74px;border-radius:50%;background:${body};display:grid;place-items:center;color:${k};font:600 19px Inter">07:30</div></div>`;
+  return `<div class="face" style="background:${bg}"><div style="width:82px;height:70px;border-radius:16px;background:${body};display:grid;place-items:center;color:${k};font:600 22px Inter">07:30</div></div>`;
+}
+P.clock=()=>{const s=S.settings,M=S.meta;const th=M.themes.find(t=>t.id===s.clockTheme)||M.themes[0];
+  const body=s.clockBody||th.body,bg=s.clockBg||th.bg;
+  const tiles=M.themes.map(t=>{const on=t.id===s.clockTheme;return `<div class="tile ${on?'on':''}" data-act="theme" data-a="${t.id}">${facePreview(t,on?body:t.body,on?bg:t.bg)}${esc(t.name)}</div>`}).join('');
+  const sw=(k,list,cur)=>`<div class="sw">${list.map(h=>`<button class="${h.toLowerCase()===cur.toLowerCase()?'on':''}" style="background:${h}" data-k="${k}" data-v="${h}"></button>`).join('')}</div>`;
+  return `<div class="grp"><div class="tiles">${tiles}</div>
+  ${s.clockTheme!=='ios'?`<div class="col"><div class="rt">${L('Main colour','Color principal')}</div>${sw('clockBody',M.bodies,body)}</div>
+  <div class="col"><div class="rt">${L('Background','Fondo')}</div>${sw('clockBg',M.backgrounds,bg)}</div>
+  ${row(L('Use on the always-on display','Usar en la pantalla siempre visible'),L('Always on black, moving slowly; red at night','Siempre sobre negro, moviéndose despacio; rojo de noche'),tg('clockAod'))}`:''}</div>`};
+const WC={calendar:'#FF453A',reminders:'#FF9F0A',weather:'#0A84FF',events:'#BF5AF2',upnext:'#30D158'};
+const WS={calendar:'▦',reminders:'✓',weather:'☀',events:'◷',upnext:'≡'};
+function pagesEntries(spec){const ids=['alarms','calendar','timers','agenda','weather','settings'];const seen=[];
+  spec.split(',').forEach(e=>{e=e.trim();const id=e.replace(/^!/,'');if(ids.includes(id)&&!seen.find(x=>x[0]===id))seen.push([id,!e.startsWith('!')||id==='settings'])});
+  ids.forEach(id=>{if(!seen.find(x=>x[0]===id))seen.push([id,true])});return seen}
+const pagesFormat=e=>e.map(([id,v])=>v||id==='settings'?id:'!'+id).join(',');
+P.homescreen=()=>{const s=S.settings,M=S.meta;const pname=id=>(M.pages.find(p=>p.id===id)||{name:id}).name;
+  const lay=p=>`<div class="lay ${p===s.homeWidgets?'on':''}" data-k="homeWidgets" data-v="${p}">${p.split('|').map(r=>`<div>${r.split(',').map(id=>`<i style="background:${WC[id]}bf">${WS[id]}</i>`).join('')}</div>`).join('')}</div>`;
+  const ent=pagesEntries(s.pages);
+  return grp('',`${colSeg(L('Layout','Diseño'),L('Split: for a case with a bar at 2/3 of the screen (clock | widgets)','Dividido: para una carcasa con una barra a 2/3 de la pantalla (reloj | widgets)'),'layout',[['full',L('Full','Completa')],['split',L('Split','Dividida')]])}
+  ${s.layout==='split'?row(L('Bar position','Posición de la barra'),L('Pixels from 2/3 of the width','Píxeles respecto a 2/3 del ancho'),step('splitOffset',-80,80,' px'))
+   +row(L('Bar width','Ancho de la barra'),L('7 mm ≈ 60 px on a Tab K10','7 mm ≈ 60 px en una Tab K10'),step('splitWidth',20,140,' px'))
+   +row(L('Calibration guide','Guía de calibración'),L('Red = must be under the bar, green = pane edges','Rojo = debe quedar bajo la barra, verde = bordes de los paneles'),tg('splitGuide')):''}
+  ${colSeg(L('When it opens','Al abrir'),L('Swipe right on Home to leave only the clock; swipe left to bring the info back','Desliza a la derecha en Inicio para dejar solo el reloj; a la izquierda vuelve la información'),'startView',[['home',L('Home','Inicio')],['clock',L('Clock','Reloj')],['last',L('Last used','Último')]])}
+  <div class="col"><div class="rt">${L('Widget layout','Disposición de widgets')}</div><div class="sw" style="gap:10px">${M.presets.map(lay).join('')}</div>
+  <div class="s" style="margin-top:8px;font-size:13px">${L('Rows can be edited one by one on the clock.','Las filas se editan una a una en el despertador.')}</div></div>`)
+  +grp(L('Pages','Páginas'),`${row(esc(pname('clock')),L('Before Home: swipe right to leave only the clock','Antes de Inicio: desliza a la derecha para dejar solo el reloj'),tg('clockPage'))}
+  ${row(esc(pname('home')),L('Always there','Siempre visible'))}
+  ${ent.map(([id,v],i)=>row(esc(pname(id)),id==='settings'?L("Can't be hidden",'No se puede ocultar'):'',
+    `${i>0?`<button class="link" style="font-size:20px;padding:0 8px" data-act="pgMove" data-a='[${i},-1]'>↑</button>`:''}${i<ent.length-1?`<button class="link" style="font-size:20px;padding:0 8px" data-act="pgMove" data-a='[${i},1]'>↓</button>`:''}${id!=='settings'?`<input type="checkbox" class="tg" data-pg="${i}" ${v?'checked':''}>`:''}`,
+    {color:v?'':'var(--l3)'})).join('')}`)};
+P.alarmset=()=>{const s=S.settings;
+  return grp(L('Snooze, sunrise and sound','Posponer, amanecer y sonido'),`${row(L('Default snooze','Posponer por defecto'),'',step('snoozeMin',1,60,' min'))}
+  ${row(L('Sunrise light before','Luz de amanecer antes'),L('The screen turns on and brightens slowly','La pantalla se enciende y sube poco a poco'),step('preAlarmMin',0,60,' min'))}
+  ${s.preAlarmMin>0?slider(L('Sunrise final brightness','Brillo final del amanecer'),'sunriseMax',.02,1,.01,pct(s.sunriseMax),'var(--or)'):''}
+  ${row(L('Keep screen on after','Pantalla encendida después'),L('After stopping the alarm','Tras apagar la alarma'),step('postAlarmMin',0,120,' min'))}
+  ${row(L('Stop ringing after','Dejar de sonar tras'),'',step('ringMax',1,60,' min'))}
+  ${slider(L('Reminder volume','Volumen de los recordatorios'),'remindVolume',5,100,1,s.remindVolume+' %','var(--or)')}
+  ${row(L('Gradual reminder sound','Sonido gradual en recordatorios'),L('Plays 3 times, getting louder','Suena 3 veces, cada vez más fuerte'),tg('remindRamp'))}
+  ${row(L('Test alarm','Probar alarma'),'','',{act:'testRing',color:'var(--or)'})}`)};
+P.calendar=()=>{const s=S.settings,td=S.todoist;
+  const tdInfo=!td.connected?L('Not connected','Sin conectar'):(td.error?L('Error: ','Error: ')+td.error:(td.synced?L('Synced at ','Sincronizado a las ')+tms(td.synced):L('Syncing…','Sincronizando…')));
+  return grp(L('Calendars (ICS / CalDAV)','Calendarios (ICS / CalDAV)'),`<div class="col"><textarea id="ics" placeholder="https://user:pass@server/cal.ics">${esc(s.ics)}</textarea>
+    <div style="display:flex;align-items:center;margin-top:8px"><span class="s red" style="flex:1">${S.calErr?esc(S.calErr):''}</span><button class="link" data-act="saveIcs">${L('Save','Guardar')}</button></div>
+    <div class="s" style="margin-top:8px;font-size:13px">${L('One URL per line. Google Calendar: Settings → your calendar → "Integrate calendar" → "Secret address in iCal format".','Una URL por línea. Google Calendar: Configuración → tu calendario → «Integrar el calendario» → «Dirección secreta en formato iCal».')}</div></div>`)
+  +grp('Todoist',`${row(L('API token','Token de API'),L('Todoist → Settings → Integrations → Developer','Todoist → Ajustes → Integraciones → Desarrollador'),`<input type="password" id="todoKey" placeholder="${td.connected?L('saved','guardado'):L('paste here','pegar aquí')}" style="width:140px"><button class="link" data-act="saveTodo">OK</button>`)}
+  ${row(L('Send new reminders to Todoist','Enviar los recordatorios nuevos a Todoist'),'',tg('todoistPush'))}
+  <div class="row"><div class="main s">${esc(tdInfo)}</div><button class="link" data-act="syncTodo">${L('Sync now','Sincronizar')}</button></div>`)};
+P.weather=()=>{const s=S.settings;
+  const locs=s.locations.map((l,i)=>`<div class="row"><div class="main"><div class="t">${esc(l.name)}${i==0?' · '+L('primary','principal'):''}</div><div class="s">${esc(l.region||'')} ${S.weather[l.id]?'· '+Math.round(S.weather[l.id].temp)+'°':''}</div></div>
+    ${i>0?`<button class="link" data-act="locPrimary" data-a="${l.id}">${L('Primary','Principal')}</button>`:''}${s.locations.length>1?`<button class="link red" data-act="locDel" data-a="${l.id}">${L('Remove','Quitar')}</button>`:''}</div>`).join('');
+  const res=geoRes?(geoRes.length?geoRes.map((p,i)=>`<div class="row"><div class="main"><div class="t">${esc(p.name)}</div><div class="s">${esc([p.region,p.country,p.tz].filter(Boolean).join(' · '))}</div></div>
+    <button class="link" data-act="addLoc" data-a='[${i},false]'>${L('Add','Añadir')}</button><button class="link" data-act="addLoc" data-a='[${i},true]'>${L('Primary','Principal')}</button></div>`).join(''):`<div class="muted">${L('No results','Sin resultados')}</div>`):'';
+  return grp(L('Weather locations','Ubicaciones del tiempo'),locs+`<div class="row"><input type="search" class="full" id="cityQ" placeholder="${L('Add city…','Añadir ciudad…')}"><button class="link" data-act="geo">${L('Search','Buscar')}</button></div>`+res)
+   +(S.weatherErr?`<div class="foot red">${esc(S.weatherErr)}</div>`:'')
+   +grp(L('Time zone','Zona horaria'),`${row(L('Current','Actual'),'',`<span class="v">${esc(S.tz)}</span>`)}
+   <div class="row"><input type="search" class="full" id="tzQ" placeholder="${L('Search zone (London, New York…)','Buscar zona (Lisboa, Canarias…)')}"></div><div id="tzRes"></div>`)};
+P.voice=()=>{const s=S.settings;
+  const models=S.models.map(m=>{const p=m.progress;const dl=p!==null&&p!==undefined&&p>=0&&p<.999;
+    const active=m.kind==='tts'?s.ttsVoice===m.id:m.active;
+    const ctrl=dl?`<span class="s">${Math.round(p*100)} %</span>`:!m.installed?`<button class="link" data-act="mDl" data-a="${m.id}">${L('Download','Descargar')}</button>`
+      :`${m.kind!=='stt'&&!active?`<button class="link" data-act="mUse" data-a='${esc(JSON.stringify([m.id,m.kind]))}' style="margin-right:12px">${L('Use','Usar')}</button>`:''}<button class="link red" data-act="mDel" data-a="${m.id}">${L('Delete','Borrar')}</button>`;
+    return row(`${m.kind==='tts'?'🔊':m.kind==='stt'?'🎙':'🧠'} ${esc(m.name)}${m.kind!=='stt'&&active&&m.installed?'  ✓':''}`,`${m.sizeMb} MB · ${esc(m.note)}${p!==null&&p!==undefined&&p<0?' · '+L('download failed','falló la descarga'):''}`,ctrl)}).join('');
+  return grp(L('Voice & AI (100 % offline)','Voz e IA (100 % sin conexión)'),`<div class="col s" style="font-size:13px">${L('Simple commands (alarms, timers, stopwatch, reminders) are resolved instantly on the clock; the local model only handles the rest and sleeps when unused.','Las órdenes sencillas (alarmas, temporizadores, cronómetro, recordatorios) se resuelven al instante en el despertador; el modelo local solo se usa para el resto y se duerme cuando no se usa.')}</div>${models}
+  ${colSeg(L('Language you speak','Idioma en que le hablas'),'','voiceLang',[['auto','App'],['es','Español'],['en','English']])}
+  ${colSeg(L('Spoken replies','Responder en voz alta'),L('Offline voice (Piper)','Voz sin conexión (Piper)'),'speak',[['voice',L('When I talk','Si hablo')],['always',L('Always','Siempre')],['off',L('Off','No')]])}
+  ${slider(L('Voice volume','Volumen de la voz'),'voiceVolume',5,100,1,s.voiceVolume+' %','var(--or)')}
+  ${row(L('Whisper','Susurrar'),L('Quieter and slower at night or when you speak softly','Más bajo y despacio de noche o si le hablas bajito'),tg('whisper'))}
+  ${colSeg(L('Ask before acting','Pedir confirmación'),L('Auto: when the local model guessed or something is deleted','Auto: si el modelo local ha deducido algo o se va a borrar algo'),'confirm',[['auto','Auto'],['always',L('Always','Siempre')],['never',L('Never','Nunca')]])}
+  ${colSeg(L('Keep conversations','Guardar conversaciones'),L('Past chats are in the assistant → History, then deleted','Las anteriores están en el asistente → Historial; después se borran'),'chatKeepDays',[[15,L('15 days','15 días')],[30,L('30 days','30 días')]])}
+  ${row(L('Listen for the answer','Escuchar la respuesta'),L('After a spoken question, the mic re-opens by itself','Tras una pregunta hablada, el micro se vuelve a abrir solo'),tg('followUp'))}
+  ${colSeg(L('Keep models loaded','Mantener modelos cargados'),L('Always: dormant in RAM, instant answers','Siempre: en reposo en RAM, respuesta inmediata'),'llmIdleMin',[[0,L('Always','Siempre')],[5,'5 min'],[15,'15 min'],[60,'1 h']])}
+  ${row(L('CPU threads','Hilos de CPU'),'',step('llmThreads',1,8))}`)
+  +grp(L('Online AI (optional)','IA en línea (opcional)'),`<div class="col">${seg('aiProvider',[['gemini','Gemini'],['openai','OpenAI / compatible'],['bridge',L('CLI bridge','Puente CLI')]])}</div>
+  ${s.aiProvider!=='bridge'?row(L('Model','Modelo'),'',`<input type="text" data-k="aiModel" value="${esc(s.aiModel)}" placeholder="gemini-2.5-flash">`):''}
+  ${s.aiProvider==='openai'?row(L('Base URL','URL base'),'',`<input type="text" data-k="aiBase" value="${esc(s.aiBase)}" placeholder="https://api.openai.com/v1">`):''}
+  ${s.aiProvider==='bridge'?row(L('Bridge URL','URL del puente'),'',`<input type="text" data-k="aiBridge" value="${esc(s.aiBridge)}" placeholder="http://server:8787/ask">`):''}
+  ${row(s.aiProvider==='bridge'?L('Bridge token','Token del puente'):L('API key','Clave de API'),'',`<input type="password" id="aiKey" placeholder="${s.hasAiKey?L('saved','guardada'):L('paste here','pegar aquí')}" style="width:150px"><button class="link" data-act="saveKey">OK</button>`)}`)};
+P.remote=()=>{const s=S.settings,ts=S.tailscale||{};const host=(ts.name||'').split('.')[0]||ts.ip||location.hostname;const base=`http://${host}:${s.port}`;
+  return grp(L('Remote control (Tailscale)','Control remoto (Tailscale)'),`${row(L('Web panel','Panel web'),esc(base+(ts.ip?'  ·  http://'+ts.ip+':'+s.port:'')))}
+  ${row(L('MCP for AI agents','MCP para agentes'),esc(base+'/mcp'))}
+  ${row(L('Access token','Token de acceso'),L('Recommended. Asked for by the panel and the app.','Recomendado. Lo piden el panel y la app.'),`<input type="password" id="tok" placeholder="${s.hasToken?L('saved','guardado'):L('no token','sin token')}" style="width:130px"><button class="link" data-act="setToken">OK</button>`)}
+  ${row(L('Allow local network','Permitir red local'),L('In addition to Tailscale','Además de Tailscale'),tg('allowLan'))}
+  ${EMB?'':`<div class="row"><a class="link" href="/remote.apk" download>${L('Download the Android remote app','Descargar la app remota para Android')}</a></div>`}`)};
+P.general=()=>{const s=S.settings;
+  return grp(L('This clock','Este despertador'),`${row(L('Name','Nombre'),L("Shown in the remote app's list","Aparece en la lista de la app remota"),`<input type="text" data-k="deviceName" value="${esc(s.deviceName)}" placeholder="${esc(S.name)}" style="width:170px">`)}
+  ${colSeg(L('Language','Idioma'),'','language',[['auto',L('Automatic','Automático')],['en','English'],['es','Español']])}`)
+  +grp(L('Actions','Acciones'),`${row(L('Turn the screen on','Encender la pantalla'),'','',{act:'wake',color:'var(--or)'})}
+  <div class="row"><input type="text" class="full" id="msgTxt" placeholder="${L('Show a message on the clock…','Mostrar un mensaje en el despertador…')}"><button class="link" data-act="message">${L('Send','Enviar')}</button></div>
+  ${row(L('Refresh weather and agenda','Actualizar tiempo y agenda'),'','',{act:'refresh',color:'var(--or)'})}`)
+  +grp('',row(L('Version','Versión'),`Rewake ${esc(S.version)} · ${esc(S.tz)} · ${L('no telemetry · weather by Open-Meteo','sin telemetría · tiempo de Open-Meteo')}`));
+};
+
+// ---------- sheets (alarm and reminder editors)
+let editing=null, days=0, editingTask=null;
+const sheet=html=>{$('#sheet').innerHTML=html;$('#modal').classList.add('on')};
+const closeSheet=()=>{$('#modal').classList.remove('on');api('preview/stop',{method:'POST',body:'{}'}).catch(()=>{})};
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeSheet()});
+function alarmSheet(id){
+  const a=S.alarms.find(x=>x.id===id)||{hour:7,minute:0,label:L('Alarm','Alarma'),days:0,sound:'builtin:amanecer',volume:70,ramp:30,snooze:true,snoozeMin:S.settings.snoozeMin};
+  editing=id||null;days=a.days;
+  const ramp=[0,15,30,60,120,300,600].reduce((p,c)=>Math.abs(c-a.ramp)<Math.abs(p-a.ramp)?c:p,0);
+  sheet(`<div class="top"><button class="link" data-act="closeSheet">${L('Cancel','Cancelar')}</button><b>${id?L('Edit alarm','Editar alarma'):L('New alarm','Nueva alarma')}</b><button class="link" style="font-weight:700" data-act="saveAlarm">${L('Save','Guardar')}</button></div>
+  <div style="text-align:center;margin:8px 0 18px"><input type="time" id="aTime" value="${pad(a.hour)}:${pad(a.minute)}" style="font:300 52px InterDisplay,Inter;text-align:center"></div>
+  <div class="grp"><div class="col"><div class="rt">${L('Repeat','Repetir')}</div><div class="days" id="aDays"></div></div>
+    ${row(L('Label','Etiqueta'),'',`<input type="text" id="aLabel" value="${esc(a.label)}">`)}
+    ${row(L('Sound','Sonido'),'',`<select id="aSound">${S.sounds.map(([k,n])=>`<option value="${esc(k)}" ${k===a.sound?'selected':''}>${esc(n)}</option>`).join('')}</select><button class="link" data-act="preview">▶︎</button>`)}
+    <div class="col"><div class="rt">${L('Volume','Volumen')}</div><input type="range" min="5" max="100" id="aVol" value="${a.volume}"></div>
+    ${row(L('Gradual volume','Subida gradual'),'',`<select id="aRamp">${[[0,L('Off','No')],[15,'15 s'],[30,'30 s'],[60,'1 min'],[120,'2 min'],[300,'5 min'],[600,'10 min']].map(([v,n])=>`<option value="${v}" ${v===ramp?'selected':''}>${n}</option>`).join('')}</select>`)}
+    ${row(L('Snooze','Posponer'),'',`<input type="checkbox" class="tg" id="aSnooze" ${a.snooze?'checked':''}>`)}
+    ${row(L('Snooze minutes','Minutos al posponer'),'',`<input type="number" min="1" max="60" id="aSnzMin" value="${a.snoozeMin}" style="width:70px">`)}</div>
+  ${id?`<div class="grp" style="margin-top:20px"><div class="row" data-act="delAlarm"><span class="t red">${L('Delete alarm','Eliminar alarma')}</span></div></div>`:''}`);
+  drawDays();
+}
+function drawDays(){$('#aDays').innerHTML=DL().map((l,i)=>`<button class="${days&(1<<i)?'on':''}" data-act="day" data-a="${i}">${l}</button>`).join('')}
+function taskSheet(id){
+  const x=S.tasks.find(q=>q.id===id);if(!x)return;editingTask=id;
+  sheet(`<div class="top"><button class="link" data-act="closeSheet">${L('Cancel','Cancelar')}</button><b>${L('Edit reminder','Editar recordatorio')}</b><button class="link" style="font-weight:700" data-act="saveTask">${L('Save','Guardar')}</button></div>
+  <div class="grp"><div class="row"><input type="text" class="full" id="tTitle" value="${esc(x.title)}"></div>
+    ${row(L('Date','Fecha'),'',`<input type="date" id="tDate" value="${esc(x.due.slice(0,10))}">`)}
+    ${row(L('Time','Hora'),'',`<input type="time" id="tTime" value="${x.due.length>10?esc(x.due.slice(11,16)):''}">`)}
+    ${row(L('Sound','Sonido'),'',`<input type="checkbox" class="tg" id="tSound" ${x.sound?'checked':''}>`)}
+    ${row(L('Repeat until done','Repetir hasta completarlo'),'',`<select id="tRepeat">${S.repeatOptions.map(o=>`<option value="${o.min}" ${o.min==x.repeatMin?'selected':''}>${esc(o.label)}</option>`).join('')}</select>`)}</div>
+  <div class="grp" style="margin-top:20px"><div class="row" data-act="toggleTaskSheet"><span class="t" style="color:var(--or)">${x.done?L('Mark as pending','Marcar pendiente'):L('Mark as done','Marcar hecho')}</span></div>
+    <div class="row" data-act="delTaskSheet"><span class="t red">${L('Delete reminder','Eliminar recordatorio')}</span></div></div>`);
+}
+
+// ---------- actions
+const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:tz()});
+const nowHM=()=>new Date().toLocaleTimeString('en-GB',{timeZone:tz(),hour:'2-digit',minute:'2-digit'});
+async function loadChats(){try{chats=await api('chats');if(route==='history'||route.startsWith('chat:'))render(true)}catch(e){}}
+async function ask(x){const txt=(x||($('#aiIn')||{}).value||'').trim();if(!txt||asking)return;asking=true;
+  S.chat.push({role:'user',text:txt});render(true);
+  try{S=await api('voice',{method:'POST',body:JSON.stringify({text:txt,via:'text'})})}catch(e){alert(L('Error: ','Error: ')+e.message)}asking=false;render(true)}
+const val=id=>($('#'+id)||{}).value||'';
+const ACT={
+  exit:()=>{try{RewakeRemote.back()}catch(e){}},
+  back:goBack,
+  stop:()=>post('stop'), snooze:m=>post('snooze',{minutes:+m}), later:()=>post('task/later',{minutes:10}), taskdone:()=>post('task/done',{}), bannerx:()=>post('banner/dismiss'),
+  newAlarm:()=>alarmSheet(null), editAlarm:id=>alarmSheet(+id), closeSheet,
+  day:i=>{days^=1<<+i;drawDays()},
+  preview:()=>api('preview',{method:'POST',body:JSON.stringify({sound:val('aSound')})}).catch(()=>{}),
+  saveAlarm:()=>{const [h,m]=(val('aTime')||'07:00').split(':').map(Number);
+    const b={hour:h,minute:m,label:val('aLabel')||L('Alarm','Alarma'),days,sound:val('aSound'),volume:+val('aVol'),ramp:+val('aRamp'),snooze:$('#aSnooze').checked,snoozeMin:+val('aSnzMin')||10,enabled:true};
+    if(editing)b.id=editing;post('alarm',b);closeSheet()},
+  delAlarm:()=>{if(editing&&confirm(L('Delete this alarm?','¿Eliminar esta alarma?'))){post('alarm/delete',{id:editing});closeSheet()}},
+  toggleTask:id=>post('task/toggle',{id:+id}), delTask:id=>post('task/delete',{id:+id}), editTask:id=>taskSheet(+id), clearDone:()=>post('task/clear'),
+  saveTask:()=>{const d=val('tDate'),h=val('tTime');post('task',{id:editingTask,title:val('tTitle').trim(),due:h?`${d||today()}T${h}`:d,sound:$('#tSound').checked,repeatMin:h?+val('tRepeat'):0});closeSheet()},
+  toggleTaskSheet:()=>{post('task/toggle',{id:editingTask});closeSheet()}, delTaskSheet:()=>{post('task/delete',{id:editingTask});closeSheet()},
+  addTask:()=>{const x=val('nTitle').trim();if(!x)return;let d=val('nDate'),h=val('nTime');if(h&&!d)d=today();
+    post('task',{title:x,due:h?`${d}T${h}`:d,sound:$('#nSound').checked,repeatMin:h?+val('nRepeat'):0})},
+  sendNow:()=>{const x=val('nTitle').trim();if(!x)return;post('task',{title:x,due:`${today()}T${nowHM()}`,sound:$('#nSound').checked,repeatMin:+val('nRepeat')})},
+  addEvent:()=>{const b={title:val('evTitle').trim(),date:val('evDate'),start:val('evStart'),end:val('evEnd'),location:val('evLoc').trim()};
+    if(!b.title||!b.date){alert(L('Title and date are required','Título y fecha son obligatorios'));return}post('event',b)},
+  delEvent:id=>post('event/delete',{id:+id}),
+  tStart:m=>post('timer/start',{seconds:+m*60}), tStartCustom:()=>{const m=+val('tMin');if(m>0)post('timer/start',{seconds:Math.round(m*60),label:val('tLabel')})},
+  tPause:id=>post('timer/pause',{id:+id}), tResume:id=>post('timer/resume',{id:+id}), tCancel:id=>post('timer/cancel',{id:+id}),
+  sw:a=>post('stopwatch',{action:a}),
+  ask:x=>ask(x), newChat:()=>{if(S.chat.length)post('assistant/clear').then(()=>{chats=null})},
+  delChat:id=>{if(confirm(L('Delete this conversation?','¿Eliminar esta conversación?')))post('chat/delete',{id:+id}).then(()=>{chats=(chats||[]).filter(c=>c.id!==+id);goBack()})},
+  theme:id=>saveS({clockTheme:id,clockBody:'',clockBg:''}),
+  pgMove:([i,d])=>{const e=pagesEntries(S.settings.pages);const j=i+d;[e[i],e[j]]=[e[j],e[i]];saveS({pages:pagesFormat(e)})},
+  testRing:()=>post('ring',{}),
+  saveIcs:()=>saveS({ics:val('ics')}), saveTodo:()=>saveS({todoistToken:val('todoKey')}), syncTodo:()=>post('todoist/sync'),
+  locPrimary:id=>post('location/primary',{id:+id}), locDel:id=>post('location/delete',{id:+id}),
+  geo:async()=>{const q=val('cityQ').trim();if(!q)return;geoRes=await api('geocode?q='+encodeURIComponent(q));render(true)},
+  addLoc:([i,primary])=>{const p=geoRes[i];const useTz=primary&&p.tz&&p.tz!==S.tz&&confirm(`${L('Also change the time zone to','¿Cambiar también la zona horaria a')} ${p.tz}?`);
+    geoRes=null;post('location',{name:p.name,region:[p.region,p.country].filter(Boolean).join(', '),lat:p.lat,lon:p.lon,tz:p.tz,primary,useTz})},
+  tz:z=>saveS({timezone:z}),
+  mDl:id=>post('model/download',{id}), mDel:id=>{if(confirm(L('Delete this model?','¿Borrar este modelo?')))post('model/delete',{id})},
+  mUse:([id,kind])=>saveS(kind==='tts'?{ttsVoice:id}:{llmModel:id}),
+  saveKey:()=>saveS({aiKey:val('aiKey')}),
+  setToken:()=>{const v=val('tok');post('settings',{token:v}).then(()=>{localStorage.tok=v;if(EMB)try{RewakeRemote.token(v)}catch(e){}})},
+  wake:()=>post('wake'), message:()=>{const v=val('msgTxt').trim();if(v)post('message',{text:v})}, refresh:()=>post('refresh'),
+};
+
+// ---------- events (delegated)
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act],[data-go],[data-k][data-v],[data-step]');if(!t)return;
+  if(t.dataset.act){let a=t.dataset.a;if(a!==undefined){try{a=JSON.parse(a)}catch(_){}}const f=ACT[t.dataset.act];if(f)f(a);return}
+  if(t.dataset.go){go(t.dataset.go);return}
+  if(t.dataset.step){const k=t.dataset.step,v=Math.min(+t.dataset.max,Math.max(+t.dataset.min,S.settings[k]+ +t.dataset.d));saveS({[k]:v});return}
+  if(t.dataset.k){const k=t.dataset.k,cur=S.settings[k];let v=t.dataset.v;if(typeof cur==='number')v=+v;if(k==='layout'||k==='aiProvider')geoRes=null;saveS({[k]:v})}
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.alarm){post('alarm',{id:+el.dataset.alarm,enabled:el.checked});return}
+  if(el.dataset.pg!==undefined){const en=pagesEntries(S.settings.pages);en[+el.dataset.pg][1]=el.checked;saveS({pages:pagesFormat(en)});return}
+  if(!el.dataset.k||el.dataset.v!==undefined)return;
+  const k=el.dataset.k;let v=el.type==='checkbox'?el.checked:el.value;if(el.type==='range'||el.type==='number')v=+v;
+  if(k==='clockPage'&&!v)saveS({clockPage:false,lastView:'home'});else saveS({[k]:v});
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;
+  if(id==='aiIn')ask();else if(id==='nTitle')ACT.addTask();else if(id==='cityQ')ACT.geo();else if(id==='msgTxt')ACT.message()});
+document.addEventListener('input',async e=>{
+  if(e.target.id!=='tzQ')return;const q=e.target.value.trim().replace(/ /g,'_').toLowerCase();if(!zones)zones=await api('timezones');
+  $('#tzRes').innerHTML=q?zones.filter(z=>z.toLowerCase().includes(q)).slice(0,20).map(z=>`<div class="row" data-act="tz" data-a='"${z}"'><span class="main">${z.replace(/_/g,' ')}</span></div>`).join(''):''});
+// don't redraw a page while a finger is on a slider
+document.addEventListener('pointerdown',e=>{if(e.target.type==='range')busy=true});
+document.addEventListener('pointerup',()=>{if(busy){busy=false}});
+matchMedia('(min-width:900px)').addEventListener('change',()=>render(true));
+
+// live counters (timers, stopwatch, hero clock)
+function tick(){
+  document.querySelectorAll('[data-end]').forEach(el=>{if(el.dataset.end)el.textContent=dur(+el.dataset.end-Date.now())});
+  document.querySelectorAll('[data-sw]').forEach(el=>{if(el.dataset.sw)el.textContent=dur(+el.dataset.acc+Date.now()-+el.dataset.sw)});
+  const hc=$('#heroClock');if(hc&&S)hc.textContent=new Date().toLocaleTimeString(loc(),{timeZone:tz(),hour:'2-digit',minute:'2-digit',hour12:!h24()});
+}
+setInterval(tick,1000);
+
+route=(location.hash||'#home').slice(1)||'home';
+history.replaceState({r:'home'},'','#home');
+if(route!=='home')history.pushState({r:route},'','#'+route);
+if(route==='history'||route.startsWith('chat:'))loadChats();
+load();setInterval(()=>{if(!asking&&!$('#modal').classList.contains('on'))load()},6000);
 </script>
 </body>
 </html>

@@ -186,6 +186,7 @@ object Store {
         if (old.chatKeepDays != new.chatKeepDays) ChatHistory.purge()
         ctx?.let { c ->
             if (old.port != new.port) RemoteServer.start(c, new.port)
+            else if (old.deviceName != new.deviceName) Discovery.register(c, new.port)
             if (old.preAlarmMin != new.preAlarmMin) AlarmScheduler.rescheduleAll(c)
             RootConf.write(c)
         }

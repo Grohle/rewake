@@ -29,9 +29,19 @@ On a phone, use *Add to home screen* and it behaves like an app. It follows the 
 
 ## Android remote app
 
-`Rewake Remote` is a tiny app (about 30 KB) that opens the panel full screen and remembers the
-clock's address. Get it from the releases page, or scan the QR code in *Settings → Phone access*:
-the clock serves it at `/remote.apk`.
+`Rewake Remote` lists your clocks and opens each one. Get it from the releases page, or scan the QR
+code in *Settings → Remote control*: the clock serves it at `/remote.apk`.
+
+- **List of clocks**, each with its own face (theme and colours), its time, next alarm, weather,
+  battery and alarms, refreshed live. A ringing clock shows *Snooze* and *Stop* right on its card.
+- **Finding clocks**: clocks on the same home network appear on their own (mDNS, `_rewake._tcp`; the
+  announcement carries the clock's Tailscale address, which is the one saved, so it keeps working away
+  from home). Over Tailscale, the usual MagicDNS name `rewake` is tried; any other clock is added by
+  name or `100.x` address with **+**. Long-press a card to change its address or token, reorder or
+  remove it.
+- **Inside a clock**: its panel full screen. *‹ Clocks* (or the back gesture from its first page)
+  goes back to the list.
+- The name in the list is set on each clock: *Settings → General → Name*.
 
 ## REST API
 
@@ -40,6 +50,8 @@ All endpoints are `POST /api/<name>` with a JSON body (the state is also availab
 
 | Endpoint | Body | Does |
 |---|---|---|
+| `info` (GET) | – | Who the clock is (`name`, `id`, `version`, `needsToken`). With the token, also a short status: time, next alarm, ringing, battery, weather, clock face. Used by the remote app's list |
+| `chats` (GET), `chat/delete` | `{id}` | Past assistant conversations; delete one |
 | `state` | – | Everything: alarms, reminders, events, timers, stopwatch, settings, weather, models, voice state |
 | `alarm` | `{id?, hour, minute, label, days, date, enabled, snooze, snoozeMin, sound, volume, ramp}` | Create or update an alarm. `days` is a bit mask, Mon = 1 … Sun = 64. `ramp` is in seconds |
 | `alarm/delete` | `{id}` | Delete an alarm |

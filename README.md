@@ -370,10 +370,14 @@ Answers are whispered during your night hours or when you speak softly.
 Everything is served by the app itself on port 8080. Only devices on your tailnet can reach it
 (`100.64.0.0/10`), plus your LAN if you allow it. You can add an access token.
 
-- **Web panel / PWA**: `http://rewake:8080`. Alarms, reminders, events, timers, settings, voice
-  commands and the assistant, from any browser. *Add to home screen* on your phone.
-- **Android remote app**: `Rewake Remote` (from the releases page, or scan the QR code in Settings
-  → *Phone access*).
+- **Web panel / PWA**: `http://rewake:8080`. Alarms, reminders, agenda, timers, the assistant (with
+  its history) and every setting, in the same sections as the clock's Settings. Phone-sized it
+  navigates like iOS Settings; on a wide screen the list stays on the left. *Add to home screen* on
+  your phone.
+- **Android remote app**: `Rewake Remote` lists all your clocks with their status (time, next alarm,
+  weather, battery; *Stop* and *Snooze* when one rings) and opens each one's panel. Clocks on your
+  home network appear on their own. From the releases page, or scan the QR code in Settings →
+  *Remote control*.
 - **CLI**: [`tools/rewake.py`](tools/rewake.py), no dependencies:
   `rewake.py alarm 07:15 --days weekdays --label Work`, `rewake.py remind "Call the doctor" --date 2026-12-21 --time 10:00`,
   `rewake.py agenda 3`, `rewake.py ask "Plan my Saturday"`...

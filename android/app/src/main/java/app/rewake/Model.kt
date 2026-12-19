@@ -151,6 +151,8 @@ data class Loc(val id: Long, val name: String, val region: String, val lat: Doub
 
 data class Settings(
     val language: String = "auto",
+    /** Name shown in the remote app's list of clocks; "" = the Tailscale name or "Rewake". */
+    val deviceName: String = "",
     val locations: List<Loc> = listOf(Loc.DEFAULT),
     val timezone: String = "",
     val use24h: Boolean = true,
@@ -243,7 +245,7 @@ data class Settings(
     val primary: Loc get() = locations.firstOrNull() ?: Loc.DEFAULT
 
     fun toJson(secrets: Boolean = true): JSONObject = JSONObject()
-        .put("language", language).put("locations", locations.toJsonArray { it.toJson() }).put("timezone", timezone)
+        .put("language", language).put("deviceName", deviceName).put("locations", locations.toJsonArray { it.toJson() }).put("timezone", timezone)
         .put("use24h", use24h).put("showSeconds", showSeconds).put("ics", ics)
         .put("nightStart", nightStart).put("nightEnd", nightEnd).put("nightRed", nightRed)
         .put("brightAuto", brightAuto).put("brightOffset", brightOffset.toDouble()).put("brightManual", brightManual.toDouble())
@@ -279,6 +281,7 @@ data class Settings(
             }
             return Settings(
                 language = o.optString("language", b.language).takeIf { it in listOf("auto", "en", "es") } ?: b.language,
+                deviceName = o.optString("deviceName", b.deviceName).trim().take(40),
                 locations = locs.take(12),
                 timezone = o.optString("timezone", b.timezone).trim(),
                 use24h = o.optBoolean("use24h", b.use24h),

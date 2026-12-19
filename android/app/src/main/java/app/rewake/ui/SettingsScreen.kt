@@ -516,6 +516,12 @@ private fun ColumnScope.SecGeneral(st: AppState) {
                 { v -> Store.updateSettings { it.copy(language = v) } }, Modifier.fillMaxWidth())
         }
         Divider()
+        var name by remember(s.deviceName) { mutableStateOf(s.deviceName) }
+        GroupRow(tr("Name", "Nombre"), tr("Shown in the remote app's list of clocks", "Aparece en la lista de despertadores de la app remota")) {
+            Field(name, { name = it.take(40) }, app.rewake.Api.name(ctx), Modifier.width(200.dp), align = TextAlign.End,
+                onDone = { Store.updateSettings { it.copy(deviceName = name.trim()) } })
+            if (name.trim() != s.deviceName) Txt("OK", 17.sp, color = Ios.orange, modifier = Modifier.tap { Store.updateSettings { it.copy(deviceName = name.trim()) } }.padding(start = 10.dp))
+        }
         GroupRow("Wi-Fi", onClick = { ctx.startActivity(Intent(AndroidSettings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }) {
             ChevronIcon(Ios.label3, 16.dp)
         }

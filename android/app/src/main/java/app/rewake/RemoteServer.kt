@@ -49,6 +49,7 @@ object RemoteServer {
                 }
             }
             Log.i(TAG, "listening on $p")
+            Discovery.register(app, p)
         } catch (e: Exception) {
             Log.e(TAG, "start", e)
         }
@@ -57,6 +58,7 @@ object RemoteServer {
     @Synchronized
     fun stop() {
         runCatching { server?.close() }
+        Discovery.unregister()
         server = null
     }
 
@@ -141,7 +143,7 @@ object RemoteServer {
                 }
                 val head = "HTTP/1.1 ${res.code} ${if (res.code < 400) "OK" else "Error"}\r\n" +
                     "Content-Type: ${res.type}\r\nContent-Length: ${res.body.size}\r\n" +
-                    "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n"
+                    "Cache-Control: ${if (res.type == "font/ttf") "max-age=604800" else "no-store"}\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n"
                 out.write(head.toByteArray())
                 out.write(res.body)
                 out.flush()
@@ -164,10 +166,23 @@ object RemoteServer {
             return Res(200, if (f.endsWith(".svg")) "image/svg+xml" else "application/manifest+json",
                 ctx.assets.open("web/$f").use { it.readBytes() })
         }
+        if (r.method == "GET" && r.path.startsWith("/f/")) {
+            // the tablet's own Inter, so the panel looks like the clock
+            val id = when (r.path.removePrefix("/f/")) {
+                "inter-400.ttf" -> R.font.inter_regular; "inter-500.ttf" -> R.font.inter_medium
+                "inter-600.ttf" -> R.font.inter_semibold; "inter-700.ttf" -> R.font.inter_bold
+                "display-200.ttf" -> R.font.interdisplay_thin; "display-300.ttf" -> R.font.interdisplay_light
+                else -> 0
+            }
+            if (id != 0) return Res(200, "font/ttf", ctx.resources.openRawResource(id).use { it.readBytes() })
+        }
         if (!r.path.startsWith("/api/") && r.path != "/mcp") return Res.text(tr("Not found", "No encontrado"), 404)
         val token = Store.s.settings.token
         val bearer = r.headers["authorization"]?.removePrefix("Bearer ")?.trim()
-        if (token.isNotBlank() && r.headers["x-token"] != token && r.query["token"] != token && bearer != token) {
+        val authed = token.isBlank() || r.headers["x-token"] == token || r.query["token"] == token || bearer == token
+        // the remote app's list of clocks: who this is, and (with the token) a short status
+        if (r.path == "/api/info" && r.method == "GET") return Res.json(Api.info(ctx, authed))
+        if (!authed) {
             return Res.json(JSONObject().put("error", "token"), 401)
         }
         if (r.path == "/mcp") {

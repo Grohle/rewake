@@ -20,6 +20,7 @@ object Api {
                 }
             })
             "timezones" -> RemoteServer.Res.json(JSONArray(ZoneId.getAvailableZoneIds().filter { '/' in it && !it.startsWith("Etc") }.sorted()))
+            "chats" -> RemoteServer.Res.json(ChatHistory.list.value.toJsonArray { it.toJson() })
             "tools" -> RemoteServer.Res.json(Tools.all.toJsonArray { JSONObject().put("name", it.name).put("description", it.description).put("schema", it.schema(false)) })
             else -> RemoteServer.Res.text(tr("Not found", "No encontrado"), 404)
         }
@@ -94,6 +95,7 @@ object Api {
                 return RemoteServer.Res.json(state(ctx).put("reply", reply))
             }
             "assistant/clear" -> Store.clearChat()
+            "chat/delete" -> ChatHistory.delete(b.getLong("id"))
             else -> return RemoteServer.Res.text(tr("Not found", "No encontrado"), 404)
         }
         return ok(ctx)
@@ -103,6 +105,51 @@ object Api {
         b.optJSONArray("ids")?.let { a -> (0 until a.length()).map { a.getLong(it) } }
             ?: listOfNotNull(b.optLong("id").takeIf { it != 0L })
             .ifEmpty { Store.s.banner?.taskIds ?: emptyList() }
+
+    /** Name shown in the remote app: the one set in Settings, else the Tailscale name, else "Rewake". */
+    fun name(ctx: Context): String = Store.s.settings.deviceName.ifBlank {
+        TailscaleInfo.read(ctx).second.substringBefore('.').takeIf { it.isNotBlank() && it != "localhost" }
+            ?.replaceFirstChar { it.uppercase() } ?: "Rewake"
+    }
+
+    /** Stable id, so the remote app can tell a clock found on the network from one it already has. */
+    fun deviceId(ctx: Context): String = runCatching {
+        android.provider.Settings.Secure.getString(ctx.contentResolver, android.provider.Settings.Secure.ANDROID_ID)
+    }.getOrNull().orEmpty()
+
+    /** GET /api/info: public part (name, version, whether a token is needed) and, when authorised, a short status. */
+    fun info(ctx: Context, authed: Boolean): JSONObject {
+        val st = Store.s
+        val s = st.settings
+        val o = JSONObject().put("app", "rewake").put("name", name(ctx)).put("id", deviceId(ctx)).put("version", BuildConfig.VERSION_NAME)
+            .put("needsToken", s.token.isNotBlank()).put("auth", authed)
+        if (!authed) return o
+        val now = ZonedDateTime.now()
+        val next = AlarmScheduler.nextOverall(st.alarms, now)
+        val w = st.weather[s.primary.id]
+        val th = app.rewake.ui.ClockStyle.theme(s.clockTheme)
+        return o.put("now", System.currentTimeMillis()).put("tz", ZoneId.systemDefault().id)
+            .put("time", Fmt.time(now.toLocalTime(), s.use24h)).put("use24h", s.use24h)
+            .put("nextAlarm", next?.let { JSONObject().put("text", Fmt.nextAlarm(it.second, s.use24h, now)).put("label", it.first.label).put("at", it.second.toInstant().toEpochMilli()) })
+            .put("alarmsOn", st.alarms.count { it.enabled })
+            .put("pending", st.tasks.count { !it.done })
+            .put("timers", st.timers.size)
+            .put("ringing", st.ringing?.let { JSONObject().put("label", it.label).put("snoozeMin", it.snoozeMin) })
+            .put("banner", st.banner?.title)
+            .put("battery", Battery.info(ctx))
+            .put("weather", w?.let { JSONObject().put("temp", it.temp).put("code", it.code).put("place", s.primary.name) })
+            .put("face", JSONObject().put("theme", s.clockTheme).put("body", s.clockBody.ifBlank { th.body }).put("bg", s.clockBg.ifBlank { th.bg }))
+            .put("layout", s.layout)
+    }
+
+    /** Lists the panel needs to draw the same choices as the tablet's Settings. */
+    private fun meta(): JSONObject = JSONObject()
+        .put("themes", app.rewake.ui.ClockStyle.themes.toJsonArray { JSONObject().put("id", it.id).put("name", tr(it.en, it.es)).put("body", it.body).put("bg", it.bg) })
+        .put("bodies", app.rewake.ui.ClockStyle.bodies.toJsonArray { it })
+        .put("backgrounds", app.rewake.ui.ClockStyle.backgrounds.toJsonArray { it })
+        .put("widgets", HomeWidget.ids.toJsonArray { JSONObject().put("id", it).put("name", HomeWidget.name(it)) })
+        .put("presets", HomeWidget.presets.toJsonArray { it })
+        .put("pages", (listOf(Page.CLOCK, Page.HOME) + Page.movable).toJsonArray { JSONObject().put("id", it).put("name", Page.name(it)) })
 
     fun state(ctx: Context): JSONObject {
         val st = Store.s
@@ -146,5 +193,8 @@ object Api {
             .put("sounds", Sounds.list(ctx).toJsonArray { JSONArray().put(it.first).put(it.second) })
             .put("ips", RemoteServer.addresses().toJsonArray { it })
             .put("version", BuildConfig.VERSION_NAME)
+            .put("name", name(ctx))
+            .put("meta", meta())
+            .put("chatCount", ChatHistory.list.value.size)
     }
 }
