@@ -165,20 +165,15 @@ fun PillButton(text: String, bg: Color, fg: Color, modifier: Modifier = Modifier
 fun App() {
     // "list", "add", "edit:<host>", "clock:<host>"
     var screen by rememberSaveable { mutableStateOf("list") }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     Box(Modifier.fillMaxSize().background(Ui.bg)) {
-        // the panel's WebView stays out of AnimatedContent: inside its fade layer it draws nothing
-        if (screen.startsWith("clock:")) {
-            val c = Clocks.find(screen.removePrefix("clock:"))
-            if (c == null) LaunchedEffect(Unit) { screen = "list" } else ClockScreen(c, back = { screen = "list" })
-            return@Box
-        }
         AnimatedContent(screen, transitionSpec = {
             if (targetState != "list") (slideInHorizontally { it / 3 } + fadeIn()) togetherWith fadeOut()
             else fadeIn() togetherWith (slideOutHorizontally { it / 3 } + fadeOut())
         }, label = "nav") { s ->
             when {
-                s == "list" -> ListScreen(open = { screen = "clock:$it" }, add = { screen = "add" }, edit = { screen = "edit:$it" })
-                s == "add" -> EditScreen(null, done = { screen = it?.let { h -> "clock:$h" } ?: "list" })
+                s == "list" -> ListScreen(open = { h -> Clocks.find(h)?.let { c -> PanelActivity.open(ctx, c, url(Clocks.status[h]?.via?.ifBlank { null } ?: h)) } }, add = { screen = "add" }, edit = { screen = "edit:$it" })
+                s == "add" -> EditScreen(null, done = { h -> screen = "list"; h?.let { Clocks.find(it) }?.let { c -> PanelActivity.open(ctx, c, url(Clocks.status[c.host]?.via?.ifBlank { null } ?: c.host)) } })
                 s.startsWith("edit:") -> EditScreen(Clocks.find(s.removePrefix("edit:")), done = { screen = "list" })
                 else -> Box(Modifier.fillMaxSize())
             }
@@ -465,77 +460,6 @@ private fun FieldRow(title: String, value: String, onChange: (String) -> Unit, h
                 visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
                 keyboardOptions = KeyboardOptions(keyboardType = kb, imeAction = ImeAction.Go, autoCorrectEnabled = false),
                 keyboardActions = KeyboardActions(onGo = { go() }))
-        }
-    }
-}
-
-// ---------------------------------------------------------------- one clock: its panel
-
-/** Called by the panel (window.RewakeRemote). */
-class Bridge(private val onBack: () -> Unit, private val onToken: (String) -> Unit) {
-    private val main = Handler(Looper.getMainLooper())
-    @JavascriptInterface fun back() { main.post(onBack) }
-    @JavascriptInterface fun token(t: String) { main.post { onToken(t) } }
-}
-
-@SuppressLint("SetJavaScriptEnabled")
-@Composable
-fun ClockScreen(c: Clock, back: () -> Unit) {
-    var web by remember { mutableStateOf<WebView?>(null) }
-    var loading by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf(false) }
-    val base = url(Clocks.status[c.host]?.via?.ifBlank { null } ?: c.host)
-    fun load(w: WebView) {
-        error = false; loading = true
-        w.loadUrl(base + "/" + (if (c.token.isNotBlank()) "?t=" + Uri.encode(c.token) else ""))
-    }
-    BackHandler { val w = web; if (w != null && !error && w.canGoBack()) w.goBack() else back() }
-    DisposableEffect(Unit) { onDispose { web?.destroy() } }
-    Box(Modifier.fillMaxSize().background(Ui.bg)) {
-        AndroidView(factory = { ctx ->
-            WebView(ctx).apply {
-                setBackgroundColor(android.graphics.Color.BLACK)
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
-                settings.setSupportZoom(false)
-                settings.userAgentString = settings.userAgentString + " RewakeRemote/1.1"
-                addJavascriptInterface(Bridge(back) { t -> Clocks.setToken(c.host, t) }, "RewakeRemote")
-                webChromeClient = object : WebChromeClient() {
-                    override fun onConsoleMessage(m: android.webkit.ConsoleMessage): Boolean {
-                        android.util.Log.d("Panel", "${m.messageLevel()} ${m.message()} @${m.lineNumber()}"); return true
-                    }
-                }
-                webViewClient = object : WebViewClient() {
-                    override fun onPageStarted(view: WebView, u: String?, favicon: Bitmap?) { loading = true }
-                    override fun onPageFinished(view: WebView, u: String?) { loading = false }
-                    override fun onReceivedError(view: WebView, req: WebResourceRequest, err: WebResourceError) {
-                        if (req.isForMainFrame) { error = true; loading = false }
-                    }
-                    override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
-                        val u = req.url
-                        if (u.host == Uri.parse(base).host) return false
-                        runCatching { view.context.startActivity(Intent(Intent.ACTION_VIEW, u)) }
-                        return true
-                    }
-                }
-                web = this
-                load(this)
-            }
-        }, modifier = Modifier.fillMaxSize())
-        if (loading || error) Column(Modifier.fillMaxSize().background(Ui.bg).padding(28.dp), verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally) {
-            MiniFace(Clocks.status[c.host]?.info?.optJSONObject("face"), clockTime(Clocks.status[c.host]?.info, System.currentTimeMillis()) ?: "--:--", Modifier.size(120.dp, 86.dp))
-            Spacer(Modifier.height(16.dp))
-            Txt(c.name.ifBlank { c.host }, 22.sp, weight = FontWeight.SemiBold)
-            Spacer(Modifier.height(6.dp))
-            Txt(if (error) tr("Can't reach it. Is Tailscale on in this phone?", "No responde. ¿Está Tailscale activo en este móvil?") else tr("Connecting…", "Conectando…"),
-                15.sp, Ui.label2)
-            if (error) {
-                Spacer(Modifier.height(22.dp))
-                PillButton(tr("Try again", "Reintentar"), Ui.orange, Color.Black, Modifier.widthIn(min = 200.dp)) { web?.let { load(it) } }
-                Spacer(Modifier.height(10.dp))
-                PillButton("‹ " + tr("Clocks", "Despertadores"), Ui.card2, Ui.label, Modifier.widthIn(min = 200.dp), onClick = back)
-            }
         }
     }
 }

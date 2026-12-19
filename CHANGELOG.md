@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4 (2026-12-19)
+
+- **Rewake Remote 1.1.1**: opening a clock showed a black screen on some phones. The panel now opens
+  in its own screen with a plain WebView, as in 1.0, and shows normally.
+
 ## 1.0.3 (2026-12-19)
 
 - **Rewake Remote 1.1: all your clocks.** The phone app now opens on a list of clocks. Each card shows
